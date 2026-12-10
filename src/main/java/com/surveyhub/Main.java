@@ -1,6 +1,7 @@
 package com.surveyhub;
 
 import com.sun.net.httpserver.HttpServer;
+import com.surveyhub.config.ServerConfig;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -11,7 +12,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         HttpServer server = HttpServer.create(
-                new InetSocketAddress("localhost", 8080), 0);
+                new InetSocketAddress(ServerConfig.HOST, ServerConfig.PORT), 0);
 
         server.createContext("/", exchange -> {
             String response = "Welcome to SurveyHub!";
@@ -30,6 +31,7 @@ public class Main {
         server.start();
 
         System.out.println("SurveyHub server started");
-        System.out.println("http://localhost:8080");
+        System.out.println("http://" + ServerConfig.HOST
+                + ":" + ServerConfig.PORT);
     }
 }
