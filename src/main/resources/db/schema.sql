@@ -25,3 +25,11 @@ CREATE TABLE IF NOT EXISTS questions (
     CHECK (position >= 0),
     UNIQUE (survey_id, position)
     );
+CREATE TABLE IF NOT EXISTS question_options (
+                                                id BIGSERIAL PRIMARY KEY,
+                                                question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+    option_text TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    CHECK (position >= 0),
+    UNIQUE (question_id, position)
+    );
