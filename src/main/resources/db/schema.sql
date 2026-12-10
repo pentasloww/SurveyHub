@@ -14,3 +14,14 @@ CREATE TABLE IF NOT EXISTS surveys (
     published BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+CREATE TABLE IF NOT EXISTS questions (
+                                         id BIGSERIAL PRIMARY KEY,
+                                         survey_id BIGINT NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
+    question_text TEXT NOT NULL,
+    question_type VARCHAR(30) NOT NULL,
+    required BOOLEAN NOT NULL DEFAULT TRUE,
+    position INTEGER NOT NULL,
+    CHECK (question_type IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT')),
+    CHECK (position >= 0),
+    UNIQUE (survey_id, position)
+    );
