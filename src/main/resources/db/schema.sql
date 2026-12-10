@@ -33,3 +33,8 @@ CREATE TABLE IF NOT EXISTS question_options (
     CHECK (position >= 0),
     UNIQUE (question_id, position)
     );
+CREATE TABLE IF NOT EXISTS responses (
+                                         id BIGSERIAL PRIMARY KEY,
+                                         survey_id BIGINT NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
