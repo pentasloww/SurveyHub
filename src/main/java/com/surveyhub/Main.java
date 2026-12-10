@@ -1,6 +1,7 @@
 package com.surveyhub;
 
 import com.sun.net.httpserver.HttpServer;
+import com.surveyhub.config.DatabaseConnection;
 import com.surveyhub.config.ServerConfig;
 import com.surveyhub.controller.HealthController;
 import com.surveyhub.controller.HomeController;
@@ -8,10 +9,19 @@ import com.surveyhub.controller.StaticFileController;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            System.out.println("Database connection successful!");
+        } catch (SQLException e) {
+            System.err.println("Database connection failed: " + e.getMessage());
+            return;
+        }
 
         HttpServer server = HttpServer.create(
                 new InetSocketAddress(
