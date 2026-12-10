@@ -1,5 +1,6 @@
 package com.surveyhub.util;
 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
@@ -7,6 +8,8 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 public final class HttpUtils {
+
+    private static final Gson gson = new Gson();
 
     private HttpUtils() {
     }
@@ -26,5 +29,14 @@ public final class HttpUtils {
         try (OutputStream output = exchange.getResponseBody()) {
             output.write(bytes);
         }
+    }
+
+    public static void sendJson(HttpExchange exchange,
+                                int statusCode,
+                                Object data) throws IOException {
+
+        String json = gson.toJson(data);
+
+        sendResponse(exchange, statusCode, json, "application/json");
     }
 }
