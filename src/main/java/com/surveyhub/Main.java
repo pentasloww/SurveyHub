@@ -2,11 +2,10 @@ package com.surveyhub;
 
 import com.sun.net.httpserver.HttpServer;
 import com.surveyhub.config.ServerConfig;
+import com.surveyhub.util.HttpUtils;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
 
 public class Main {
 
@@ -15,17 +14,12 @@ public class Main {
                 new InetSocketAddress(ServerConfig.HOST, ServerConfig.PORT), 0);
 
         server.createContext("/", exchange -> {
-            String response = "Welcome to SurveyHub!";
-            byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
-
-            exchange.getResponseHeaders().set(
-                    "Content-Type", "text/plain; charset=UTF-8");
-
-            exchange.sendResponseHeaders(200, bytes.length);
-
-            try (OutputStream output = exchange.getResponseBody()) {
-                output.write(bytes);
-            }
+            HttpUtils.sendResponse(
+                    exchange,
+                    200,
+                    "Welcome to SurveyHub!",
+                    "text/plain"
+            );
         });
 
         server.start();
