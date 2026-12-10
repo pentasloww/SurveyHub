@@ -38,3 +38,15 @@ CREATE TABLE IF NOT EXISTS responses (
                                          survey_id BIGINT NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
     submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+CREATE TABLE IF NOT EXISTS answers (
+                                       id BIGSERIAL PRIMARY KEY,
+                                       response_id BIGINT NOT NULL REFERENCES responses(id) ON DELETE CASCADE,
+    question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+    option_id BIGINT REFERENCES question_options(id) ON DELETE CASCADE,
+    answer_text TEXT,
+    CHECK (
+(option_id IS NOT NULL AND answer_text IS NULL)
+    OR
+(option_id IS NULL AND answer_text IS NOT NULL)
+    )
+    );
