@@ -2,6 +2,7 @@ package com.surveyhub;
 
 import com.sun.net.httpserver.HttpServer;
 import com.surveyhub.config.ServerConfig;
+import com.surveyhub.controller.HealthController;
 import com.surveyhub.util.HttpUtils;
 
 import java.io.IOException;
@@ -21,6 +22,8 @@ public class Main {
                     "text/plain"
             );
         });
+
+        server.createContext("/api/health", new HealthController());
 
         server.start();
 
