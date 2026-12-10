@@ -1,0 +1,48 @@
+package com.surveyhub.controller;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.surveyhub.util.HttpUtils;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+public class StaticFileController implements HttpHandler {
+
+    @Override
+    public void handle(HttpExchange exchange) throws IOException {
+
+        if (!"GET".equals(exchange.getRequestMethod())) {
+            exchange.getResponseHeaders().set("Allow", "GET");
+
+            HttpUtils.sendResponse(exchange, 405,
+                    "Method not allowed", "text/plain");
+            return;
+        }
+
+        String path = exchange.getRequestURI().getPath();
+
+        if (!"/static/style.css".equals(path)) {
+            HttpUtils.sendResponse(exchange, 404,
+                    "File not found", "text/plain");
+            return;
+        }
+
+        try (InputStream input = getClass()
+                .getResourceAsStream(path)) {
+
+            if (input == null) {
+                HttpUtils.sendResponse(exchange, 404,
+                        "File not found", "text/plain");
+                return;
+            }
+
+            String content = new String(
+                    input.readAllBytes(), StandardCharsets.UTF_8);
+
+            HttpUtils.sendResponse(exchange, 200,
+                    content, "text/css");
+        }
+    }
+}
