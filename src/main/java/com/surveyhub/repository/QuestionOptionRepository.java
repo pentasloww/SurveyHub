@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class QuestionOptionRepository {
 
@@ -68,6 +69,32 @@ public class QuestionOptionRepository {
         }
 
         return options;
+    }
+
+    public Optional<QuestionOption> findById(Long id)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, question_id, option_text, position
+                FROM question_options
+                WHERE id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapOption(resultSet));
+                }
+            }
+        }
+
+        return Optional.empty();
     }
 
     private QuestionOption mapOption(ResultSet resultSet)
