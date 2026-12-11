@@ -73,4 +73,39 @@ public class UserRepository {
 
         return Optional.empty();
     }
+
+    public Optional<User> findByUsername(String username) throws SQLException {
+        String sql = """
+                SELECT id, username, email, password_hash, created_at
+                FROM users
+                WHERE username = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, username);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    User user = new User();
+
+                    user.setId(resultSet.getLong("id"));
+                    user.setUsername(resultSet.getString("username"));
+                    user.setEmail(resultSet.getString("email"));
+                    user.setPasswordHash(
+                            resultSet.getString("password_hash")
+                    );
+                    user.setCreatedAt(
+                            resultSet.getTimestamp("created_at")
+                                    .toLocalDateTime()
+                    );
+
+                    return Optional.of(user);
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
 }
