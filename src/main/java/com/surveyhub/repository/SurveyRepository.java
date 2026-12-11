@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SurveyRepository {
 
@@ -37,6 +39,49 @@ public class SurveyRepository {
                 }
             }
         }
+
+        return survey;
+    }
+
+    public List<Survey> findByUserId(Long userId) throws SQLException {
+        String sql = """
+                SELECT id, user_id, title, description,
+                       share_token, published, created_at
+                FROM surveys
+                WHERE user_id = ?
+                ORDER BY created_at DESC, id DESC
+                """;
+
+        List<Survey> surveys = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setLong(1, userId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    surveys.add(mapSurvey(resultSet));
+                }
+            }
+        }
+
+        return surveys;
+    }
+
+    private Survey mapSurvey(ResultSet resultSet) throws SQLException {
+        Survey survey = new Survey();
+
+        survey.setId(resultSet.getLong("id"));
+        survey.setUserId(resultSet.getLong("user_id"));
+        survey.setTitle(resultSet.getString("title"));
+        survey.setDescription(resultSet.getString("description"));
+        survey.setShareToken(resultSet.getString("share_token"));
+        survey.setPublished(resultSet.getBoolean("published"));
+        survey.setCreatedAt(
+                resultSet.getTimestamp("created_at")
+                        .toLocalDateTime()
+        );
 
         return survey;
     }
