@@ -821,6 +821,15 @@
         const actions = document.createElement("div");
         actions.className = "survey-actions";
 
+        const questionsButton = createActionButton(
+            "Редагувати запитання",
+            "button-secondary",
+            () => {
+                window.location.href =
+                    `/static/editor.html?id=${survey.id}`;
+            }
+        );
+
         const editButton = createActionButton(
             "Редагувати",
             "button-secondary",
@@ -848,6 +857,7 @@
         );
 
         actions.append(
+            questionsButton,
             editButton,
             publishButton,
             deleteButton
