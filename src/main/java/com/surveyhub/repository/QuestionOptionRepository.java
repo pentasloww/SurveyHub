@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class QuestionOptionRepository {
 
@@ -35,6 +37,48 @@ public class QuestionOptionRepository {
                 }
             }
         }
+
+        return option;
+    }
+
+    public List<QuestionOption> findByQuestionId(Long questionId)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, question_id, option_text, position
+                FROM question_options
+                WHERE question_id = ?
+                ORDER BY position ASC
+                """;
+
+        List<QuestionOption> options = new ArrayList<>();
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, questionId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    options.add(mapOption(resultSet));
+                }
+            }
+        }
+
+        return options;
+    }
+
+    private QuestionOption mapOption(ResultSet resultSet)
+            throws SQLException {
+
+        QuestionOption option = new QuestionOption();
+
+        option.setId(resultSet.getLong("id"));
+        option.setQuestionId(resultSet.getLong("question_id"));
+        option.setOptionText(resultSet.getString("option_text"));
+        option.setPosition(resultSet.getInt("position"));
 
         return option;
     }
