@@ -97,6 +97,28 @@ public class QuestionOptionRepository {
         return Optional.empty();
     }
 
+    public boolean update(QuestionOption option)
+            throws SQLException {
+
+        String sql = """
+                UPDATE question_options
+                SET option_text = ?
+                WHERE id = ? AND question_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, option.getOptionText());
+            statement.setLong(2, option.getId());
+            statement.setLong(3, option.getQuestionId());
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private QuestionOption mapOption(ResultSet resultSet)
             throws SQLException {
 
