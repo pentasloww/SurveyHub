@@ -8,9 +8,11 @@ import com.surveyhub.controller.HealthController;
 import com.surveyhub.controller.HomeController;
 import com.surveyhub.controller.StaticFileController;
 import com.surveyhub.controller.SurveyController;
+import com.surveyhub.controller.QuestionController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.SurveyService;
+import com.surveyhub.service.QuestionService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -51,6 +53,8 @@ public class Main {
 
         SurveyService surveyService = new SurveyService();
 
+        QuestionService questionService = new QuestionService();
+
         server.createContext(
                 "/",
                 new HomeController()
@@ -78,6 +82,15 @@ public class Main {
                 "/api/surveys",
                 new SurveyController(
                         surveyService,
+                        sessionService,
+                        authService
+                )
+        );
+
+        server.createContext(
+                "/api/questions/",
+                new QuestionController(
+                        questionService,
                         sessionService,
                         authService
                 )
