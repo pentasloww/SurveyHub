@@ -79,6 +79,36 @@ public class AnswerRepository {
         return answers;
     }
 
+    public List<Answer> findByQuestionId(Long questionId)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, response_id, question_id,
+                       option_id, answer_text
+                FROM answers
+                WHERE question_id = ?
+                ORDER BY id ASC
+                """;
+
+        List<Answer> answers = new ArrayList<>();
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, questionId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    answers.add(mapAnswer(resultSet));
+                }
+            }
+        }
+
+        return answers;
+    }
+
     private Answer mapAnswer(ResultSet resultSet)
             throws SQLException {
 
