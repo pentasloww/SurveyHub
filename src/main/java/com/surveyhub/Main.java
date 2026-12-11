@@ -9,10 +9,12 @@ import com.surveyhub.controller.HomeController;
 import com.surveyhub.controller.StaticFileController;
 import com.surveyhub.controller.SurveyController;
 import com.surveyhub.controller.QuestionController;
+import com.surveyhub.controller.PublicSurveyController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.SurveyService;
 import com.surveyhub.service.QuestionService;
+import com.surveyhub.service.PublicSurveyService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -55,6 +57,9 @@ public class Main {
 
         QuestionService questionService = new QuestionService();
 
+        PublicSurveyService publicSurveyService =
+                new PublicSurveyService();
+
         server.createContext(
                 "/",
                 new HomeController()
@@ -93,6 +98,13 @@ public class Main {
                         questionService,
                         sessionService,
                         authService
+                )
+        );
+
+        server.createContext(
+                "/api/public/surveys/",
+                new PublicSurveyController(
+                        publicSurveyService
                 )
         );
 
