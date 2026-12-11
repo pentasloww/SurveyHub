@@ -83,5 +83,122 @@
   <p>© 2026 SurveyHub</p>
 </footer>
 
+<script>
+  const form = document.getElementById("loginForm");
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const loginButton = document.getElementById("loginButton");
+  const formMessage = document.getElementById("formMessage");
+
+  let isSubmitting = false;
+
+  const errorMessages = {
+    "Invalid email or password":
+            "Неправильна електронна пошта або пароль.",
+
+    "Invalid email address":
+            "Введіть коректну електронну адресу.",
+
+    "Email is required":
+            "Введіть електронну пошту.",
+
+    "Password is required":
+            "Введіть пароль.",
+
+    "Password is too long":
+            "Пароль занадто довгий."
+  };
+
+  function showMessage(message, type) {
+    formMessage.textContent = message;
+    formMessage.className = "form-message " + type;
+    formMessage.style.color =
+            type === "success" ? "#15803d" : "#dc2626";
+    formMessage.hidden = false;
+  }
+
+  function hideMessage() {
+    formMessage.hidden = true;
+    formMessage.textContent = "";
+  }
+
+  function updateButton() {
+    loginButton.disabled =
+            isSubmitting ||
+            email.value.trim() === "" ||
+            password.value === "";
+  }
+
+  form.addEventListener("input", function () {
+    hideMessage();
+    updateButton();
+  });
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    hideMessage();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const requestData = {
+      email: email.value.trim(),
+      password: password.value
+    };
+
+    isSubmitting = true;
+    loginButton.disabled = true;
+    loginButton.textContent = "Вхід...";
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestData)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        const message =
+                errorMessages[data.error] ||
+                "Не вдалося увійти. Спробуйте ще раз.";
+
+        showMessage(message, "error");
+        return;
+      }
+
+      password.value = "";
+
+      showMessage(
+              "Вхід успішний! Вітаємо, " + data.username + "!",
+              "success"
+      );
+
+    } catch (error) {
+      showMessage(
+              "Не вдалося зв'язатися із сервером. Спробуйте пізніше.",
+              "error"
+      );
+    } finally {
+      isSubmitting = false;
+      loginButton.textContent = "Увійти";
+      updateButton();
+    }
+  });
+
+  updateButton();
+</script>
+
 </body>
 </html>
