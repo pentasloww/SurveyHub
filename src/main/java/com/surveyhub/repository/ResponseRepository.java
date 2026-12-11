@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class ResponseRepository {
@@ -66,6 +68,35 @@ public class ResponseRepository {
         }
 
         return Optional.empty();
+    }
+
+    public List<Response> findBySurveyId(Long surveyId)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, survey_id, submitted_at
+                FROM responses
+                WHERE survey_id = ?
+                ORDER BY submitted_at DESC, id DESC
+                """;
+
+        List<Response> responses = new ArrayList<>();
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, surveyId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    responses.add(mapResponse(resultSet));
+                }
+            }
+        }
+
+        return responses;
     }
 
     private Response mapResponse(ResultSet resultSet)
