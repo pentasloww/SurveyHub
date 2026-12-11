@@ -119,6 +119,26 @@ public class QuestionOptionRepository {
         }
     }
 
+    public boolean delete(Long optionId, Long questionId)
+            throws SQLException {
+
+        String sql = """
+                DELETE FROM question_options
+                WHERE id = ? AND question_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, optionId);
+            statement.setLong(2, questionId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private QuestionOption mapOption(ResultSet resultSet)
             throws SQLException {
 
