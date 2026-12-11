@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -34,6 +33,12 @@
             gap: 20px;
         }
 
+        #headerUsername {
+            color: #334155;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
         .dashboard-button {
             padding: 12px 20px;
             border: none;
@@ -43,6 +48,7 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
+            transition: background 0.2s;
         }
 
         .dashboard-button:hover:not(:disabled) {
@@ -52,6 +58,24 @@
         .dashboard-button:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .button-secondary {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .button-secondary:hover:not(:disabled) {
+            background: #e0e7ff;
+        }
+
+        .button-danger {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .button-danger:hover:not(:disabled) {
+            background: #fee2e2;
         }
 
         .dashboard-main {
@@ -75,6 +99,7 @@
         .dashboard-welcome h1 {
             margin: 0 0 10px;
             font-size: 30px;
+            overflow-wrap: anywhere;
         }
 
         .dashboard-welcome p {
@@ -115,6 +140,14 @@
             border-radius: 14px;
         }
 
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
         .dashboard-panel h2 {
             margin: 0;
             font-size: 22px;
@@ -122,7 +155,7 @@
 
         .dashboard-empty {
             text-align: center;
-            padding: 65px 20px;
+            padding: 55px 20px;
         }
 
         .dashboard-empty h3 {
@@ -133,11 +166,170 @@
             font-size: 15px;
         }
 
-        .dashboard-error {
+        .survey-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .survey-card {
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .survey-card:hover {
+            border-color: #a5b4fc;
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.07);
+        }
+
+        .survey-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .survey-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-draft {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .status-published {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .survey-date {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .survey-card h3 {
+            margin: 0 0 10px;
+            color: #1e293b;
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .survey-card .survey-description {
+            margin: 0 0 20px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            flex: 1;
+        }
+
+        .survey-meta {
+            padding: 12px 0;
+            border-top: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .survey-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .survey-actions button {
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        .dashboard-message {
             padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .dashboard-error {
             color: #b91c1c;
             background: #fef2f2;
-            border-radius: 8px;
+            border: 1px solid #fecaca;
+        }
+
+        .dashboard-success {
+            color: #15803d;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .survey-dialog {
+            width: 90%;
+            max-width: 540px;
+            padding: 30px;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            color: #1e293b;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+        }
+
+        .survey-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .survey-dialog h2 {
+            margin: 0 0 10px;
+            font-size: 24px;
+        }
+
+        .dialog-description {
+            margin: 0 0 24px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .survey-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .survey-form textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .survey-form textarea:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         [hidden] {
@@ -145,7 +337,8 @@
         }
 
         @media (max-width: 700px) {
-            .dashboard-stats {
+            .dashboard-stats,
+            .survey-list {
                 grid-template-columns: 1fr;
             }
 
@@ -162,6 +355,14 @@
 
             .dashboard-nav {
                 gap: 12px;
+            }
+
+            .dashboard-panel {
+                padding: 18px;
+            }
+
+            .survey-card {
+                padding: 18px;
             }
         }
     </style>
@@ -182,11 +383,19 @@
 
 <main class="dashboard-main">
 
-    <p id="loadingMessage">Завантаження особистого кабінету...</p>
+    <p id="loadingMessage">
+        Завантаження особистого кабінету...
+    </p>
 
     <div id="errorMessage"
-         class="dashboard-error"
+         class="dashboard-message dashboard-error"
          role="alert"
+         hidden>
+    </div>
+
+    <div id="successMessage"
+         class="dashboard-message dashboard-success"
+         role="status"
          hidden>
     </div>
 
@@ -198,7 +407,7 @@
                 <p>Керуйте своїми опитуваннями в одному місці.</p>
             </div>
 
-            <button class="dashboard-button" disabled>
+            <button class="dashboard-button" id="createSurveyButton">
                 + Створити опитування
             </button>
         </section>
@@ -207,34 +416,48 @@
 
             <article class="dashboard-stat">
                 <span>Усього опитувань</span>
-                <strong>—</strong>
+                <strong id="totalSurveys">—</strong>
             </article>
 
             <article class="dashboard-stat">
                 <span>Опубліковані</span>
-                <strong>—</strong>
+                <strong id="publishedSurveys">—</strong>
             </article>
 
             <article class="dashboard-stat">
                 <span>Отримані відповіді</span>
-                <strong>—</strong>
+                <strong id="totalResponses">—</strong>
             </article>
 
         </section>
 
         <section class="dashboard-panel">
 
-            <h2>Мої опитування</h2>
+            <div class="panel-heading">
+                <h2>Мої опитування</h2>
 
-            <div class="dashboard-empty">
-                <h3>Ваші опитування</h3>
+                <button class="dashboard-button button-secondary"
+                        id="refreshButton">
+                    Оновити
+                </button>
+            </div>
+
+            <p id="surveysLoading" hidden>
+                Завантаження опитувань...
+            </p>
+
+            <div id="surveyList" class="survey-list"></div>
+
+            <div id="emptyState" class="dashboard-empty" hidden>
+                <h3>У вас ще немає опитувань</h3>
 
                 <p>
-                    Тут відображатиметься список ваших опитувань
-                    після підключення відповідного API.
+                    Створіть своє перше опитування
+                    та почніть збирати відповіді.
                 </p>
 
-                <button class="dashboard-button" disabled>
+                <button class="dashboard-button"
+                        id="emptyCreateButton">
                     Створити опитування
                 </button>
             </div>
@@ -244,6 +467,59 @@
     </div>
 
 </main>
+
+<dialog id="surveyDialog" class="survey-dialog">
+
+    <h2 id="dialogTitle">Нове опитування</h2>
+
+    <p class="dialog-description">
+        Вкажіть назву та короткий опис опитування.
+    </p>
+
+    <form id="surveyForm" class="survey-form">
+
+        <div class="form-group">
+            <label for="surveyTitle">Назва опитування *</label>
+
+            <input type="text"
+                   id="surveyTitle"
+                   maxlength="255"
+                   placeholder="Наприклад, Опитування студентів"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <label for="surveyDescription">Опис опитування</label>
+
+            <textarea id="surveyDescription"
+                      placeholder="Розкажіть про мету опитування"></textarea>
+        </div>
+
+        <div id="formError"
+             class="form-message error"
+             role="alert"
+             hidden>
+        </div>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="dashboard-button button-secondary"
+                    id="cancelButton">
+                Скасувати
+            </button>
+
+            <button type="submit"
+                    class="dashboard-button"
+                    id="saveSurveyButton">
+                Створити
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
 
 <footer>
     <p>© 2026 SurveyHub</p>
@@ -262,31 +538,138 @@
     const errorMessage =
         document.getElementById("errorMessage");
 
+    const successMessage =
+        document.getElementById("successMessage");
+
     const logoutButton =
         document.getElementById("logoutButton");
 
+    const surveyList =
+        document.getElementById("surveyList");
+
+    const emptyState =
+        document.getElementById("emptyState");
+
+    const surveysLoading =
+        document.getElementById("surveysLoading");
+
+    const refreshButton =
+        document.getElementById("refreshButton");
+
+    const surveyDialog =
+        document.getElementById("surveyDialog");
+
+    const surveyForm =
+        document.getElementById("surveyForm");
+
+    const surveyTitle =
+        document.getElementById("surveyTitle");
+
+    const surveyDescription =
+        document.getElementById("surveyDescription");
+
+    const dialogTitle =
+        document.getElementById("dialogTitle");
+
+    const formError =
+        document.getElementById("formError");
+
+    const saveSurveyButton =
+        document.getElementById("saveSurveyButton");
+
+    const cancelButton =
+        document.getElementById("cancelButton");
+
+    let editingSurveyId = null;
+    let saving = false;
+    let loadingSurveys = false;
+
+    function clearMessages() {
+        errorMessage.hidden = true;
+        successMessage.hidden = true;
+    }
+
     function showError(message) {
+        successMessage.hidden = true;
         errorMessage.textContent = message;
         errorMessage.hidden = false;
     }
 
+    function showSuccess(message) {
+        errorMessage.hidden = true;
+        successMessage.textContent = message;
+        successMessage.hidden = false;
+    }
+
+    function showFormError(message) {
+        formError.textContent = message;
+        formError.hidden = false;
+    }
+
+    function translateError(message) {
+
+        const translations = {
+            "Survey title is required":
+                "Вкажіть назву опитування.",
+
+            "Survey not found":
+                "Опитування не знайдено.",
+
+            "Cannot publish a survey without questions":
+                "Додайте хоча б одне запитання перед публікацією.",
+
+            "Authentication required":
+                "Потрібна автентифікація.",
+
+            "Internal server error":
+                "Внутрішня помилка сервера."
+        };
+
+        return translations[message] || message;
+    }
+
+    async function apiRequest(url, options = {}) {
+
+        const response = await fetch(url, {
+            ...options,
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (response.status === 401) {
+            window.location.replace("/static/login.html");
+            throw new Error("Потрібна автентифікація.");
+        }
+
+        const text = await response.text();
+
+        let data = null;
+
+        if (text) {
+            try {
+                data = JSON.parse(text);
+            } catch (error) {
+                throw new Error("Некоректна відповідь сервера.");
+            }
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                translateError(
+                    data?.error || "Не вдалося виконати запит."
+                )
+            );
+        }
+
+        return data;
+    }
+
     async function loadDashboard() {
+
+        clearMessages();
+
         try {
-            const response = await fetch("/api/auth/me", {
-                credentials: "same-origin",
-                cache: "no-store"
-            });
-
-            if (response.status === 401) {
-                window.location.replace("/static/login.html");
-                return;
-            }
-
-            if (!response.ok) {
-                throw new Error("Failed to load user");
-            }
-
-            const user = await response.json();
+            const user = await apiRequest("/api/auth/me");
 
             document.getElementById("headerUsername")
                 .textContent = user.username;
@@ -297,28 +680,380 @@
             dashboardContent.hidden = false;
             dashboardNav.hidden = false;
 
+            await loadSurveys();
+
         } catch (error) {
-            showError(
-                "Не вдалося завантажити особистий кабінет."
-            );
+            showError(error.message);
         } finally {
             loadingMessage.hidden = true;
         }
     }
 
-    logoutButton.addEventListener("click", async () => {
-        logoutButton.disabled = true;
-        errorMessage.hidden = true;
+    async function loadSurveys() {
+
+        if (loadingSurveys) {
+            return false;
+        }
+
+        loadingSurveys = true;
+        surveysLoading.hidden = false;
+        refreshButton.disabled = true;
 
         try {
-            const response = await fetch("/api/auth/logout", {
-                method: "POST",
-                credentials: "same-origin"
-            });
+            const surveys = await apiRequest("/api/surveys");
 
-            if (!response.ok && response.status !== 401) {
-                throw new Error("Logout failed");
+            if (!Array.isArray(surveys)) {
+                throw new Error("Некоректний список опитувань.");
             }
+
+            updateStatistics(surveys);
+            renderSurveys(surveys);
+
+            return true;
+
+        } catch (error) {
+            showError(error.message);
+            return false;
+
+        } finally {
+            loadingSurveys = false;
+            surveysLoading.hidden = true;
+            refreshButton.disabled = false;
+        }
+    }
+
+    function updateStatistics(surveys) {
+
+        document.getElementById("totalSurveys")
+            .textContent = surveys.length;
+
+        document.getElementById("publishedSurveys")
+            .textContent = surveys.filter(
+            survey => survey.published
+        ).length;
+
+        document.getElementById("totalResponses")
+            .textContent = surveys.reduce(
+            (total, survey) =>
+                total + Number(survey.responseCount || 0),
+            0
+        );
+    }
+
+    function formatDate(value) {
+
+        if (!value) {
+            return "";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "";
+        }
+
+        return date.toLocaleDateString("uk-UA");
+    }
+
+    function createActionButton(text, className, handler) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = `dashboard-button ${className}`;
+        button.textContent = text;
+
+        button.addEventListener("click", handler);
+
+        return button;
+    }
+
+    function renderSurveys(surveys) {
+
+        surveyList.replaceChildren();
+
+        emptyState.hidden = surveys.length !== 0;
+
+        for (const survey of surveys) {
+            surveyList.appendChild(createSurveyCard(survey));
+        }
+    }
+
+    function createSurveyCard(survey) {
+
+        const card = document.createElement("article");
+        card.className = "survey-card";
+
+        const header = document.createElement("div");
+        header.className = "survey-card-header";
+
+        const status = document.createElement("span");
+
+        status.className = survey.published
+            ? "survey-status status-published"
+            : "survey-status status-draft";
+
+        status.textContent = survey.published
+            ? "Опубліковано"
+            : "Чернетка";
+
+        const date = document.createElement("span");
+        date.className = "survey-date";
+        date.textContent = formatDate(survey.createdAt);
+
+        header.append(status, date);
+
+        const title = document.createElement("h3");
+        title.textContent = survey.title;
+
+        const description = document.createElement("p");
+        description.className = "survey-description";
+
+        description.textContent =
+            survey.description || "Опис відсутній.";
+
+        const meta = document.createElement("div");
+        meta.className = "survey-meta";
+
+        meta.textContent =
+            `Отримано відповідей: ${survey.responseCount || 0}`;
+
+        const actions = document.createElement("div");
+        actions.className = "survey-actions";
+
+        const editButton = createActionButton(
+            "Редагувати",
+            "button-secondary",
+            () => openEditDialog(survey)
+        );
+
+        const publishButton = createActionButton(
+            survey.published
+                ? "Зняти з публікації"
+                : "Опублікувати",
+            "",
+            event => changePublishedStatus(
+                survey,
+                event.currentTarget
+            )
+        );
+
+        const deleteButton = createActionButton(
+            "Видалити",
+            "button-danger",
+            event => deleteSurvey(
+                survey,
+                event.currentTarget
+            )
+        );
+
+        actions.append(
+            editButton,
+            publishButton,
+            deleteButton
+        );
+
+        card.append(
+            header,
+            title,
+            description,
+            meta,
+            actions
+        );
+
+        return card;
+    }
+
+    function openCreateDialog() {
+
+        editingSurveyId = null;
+
+        surveyForm.reset();
+        formError.hidden = true;
+
+        dialogTitle.textContent = "Нове опитування";
+        saveSurveyButton.textContent = "Створити";
+
+        surveyDialog.showModal();
+        surveyTitle.focus();
+    }
+
+    function openEditDialog(survey) {
+
+        editingSurveyId = survey.id;
+
+        formError.hidden = true;
+
+        dialogTitle.textContent = "Редагування опитування";
+        saveSurveyButton.textContent = "Зберегти зміни";
+
+        surveyTitle.value = survey.title;
+        surveyDescription.value = survey.description || "";
+
+        surveyDialog.showModal();
+        surveyTitle.focus();
+    }
+
+    surveyForm.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        if (saving) {
+            return;
+        }
+
+        formError.hidden = true;
+
+        const title = surveyTitle.value.trim();
+        const description = surveyDescription.value.trim();
+
+        if (!title) {
+            showFormError("Вкажіть назву опитування.");
+            return;
+        }
+
+        saving = true;
+        saveSurveyButton.disabled = true;
+        cancelButton.disabled = true;
+
+        const isEditing = editingSurveyId !== null;
+
+        try {
+            await apiRequest(
+                isEditing
+                    ? `/api/surveys/${editingSurveyId}`
+                    : "/api/surveys",
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description
+                    })
+                }
+            );
+
+            surveyDialog.close();
+
+            const refreshed = await loadSurveys();
+
+            if (refreshed) {
+                showSuccess(
+                    isEditing
+                        ? "Зміни успішно збережено."
+                        : "Опитування успішно створено."
+                );
+            }
+
+        } catch (error) {
+            showFormError(error.message);
+
+        } finally {
+            saving = false;
+            saveSurveyButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
+
+    async function changePublishedStatus(survey, button) {
+
+        clearMessages();
+        button.disabled = true;
+
+        const action = survey.published
+            ? "unpublish"
+            : "publish";
+
+        try {
+            await apiRequest(
+                `/api/surveys/${survey.id}/${action}`,
+                { method: "POST" }
+            );
+
+            const refreshed = await loadSurveys();
+
+            if (refreshed) {
+                showSuccess(
+                    survey.published
+                        ? "Опитування знято з публікації."
+                        : "Опитування успішно опубліковано."
+                );
+            }
+
+        } catch (error) {
+            showError(error.message);
+
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function deleteSurvey(survey, button) {
+
+        const confirmed = window.confirm(
+            `Видалити опитування "${survey.title}"?\n` +
+            "Усі пов'язані запитання та відповіді також буде видалено."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        clearMessages();
+        button.disabled = true;
+
+        try {
+            await apiRequest(
+                `/api/surveys/${survey.id}`,
+                { method: "DELETE" }
+            );
+
+            const refreshed = await loadSurveys();
+
+            if (refreshed) {
+                showSuccess("Опитування успішно видалено.");
+            }
+
+        } catch (error) {
+            showError(error.message);
+
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    document.getElementById("createSurveyButton")
+        .addEventListener("click", openCreateDialog);
+
+    document.getElementById("emptyCreateButton")
+        .addEventListener("click", openCreateDialog);
+
+    refreshButton.addEventListener("click", () => {
+        clearMessages();
+        loadSurveys();
+    });
+
+    cancelButton.addEventListener("click", () => {
+        surveyDialog.close();
+    });
+
+    surveyDialog.addEventListener("cancel", event => {
+        if (saving) {
+            event.preventDefault();
+        }
+    });
+
+    logoutButton.addEventListener("click", async () => {
+
+        logoutButton.disabled = true;
+        clearMessages();
+
+        try {
+            await apiRequest("/api/auth/logout", {
+                method: "POST"
+            });
 
             window.location.replace("/");
 
@@ -330,11 +1065,14 @@
 
     loadDashboard();
 
-    window.addEventListener("pageshow", (event) => {
+    window.addEventListener("pageshow", event => {
+
         if (event.persisted) {
+
             dashboardContent.hidden = true;
             dashboardNav.hidden = true;
             loadingMessage.hidden = false;
+
             loadDashboard();
         }
     });
