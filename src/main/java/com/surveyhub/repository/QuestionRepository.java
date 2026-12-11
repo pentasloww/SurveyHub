@@ -2,11 +2,14 @@ package com.surveyhub.repository;
 
 import com.surveyhub.config.DatabaseConnection;
 import com.surveyhub.model.Question;
+import com.surveyhub.model.QuestionType;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class QuestionRepository {
 
@@ -37,6 +40,57 @@ public class QuestionRepository {
                 }
             }
         }
+
+        return question;
+    }
+
+    public List<Question> findBySurveyId(Long surveyId)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, survey_id, question_text,
+                       question_type, required, position
+                FROM questions
+                WHERE survey_id = ?
+                ORDER BY position ASC
+                """;
+
+        List<Question> questions = new ArrayList<>();
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, surveyId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    questions.add(mapQuestion(resultSet));
+                }
+            }
+        }
+
+        return questions;
+    }
+
+    private Question mapQuestion(ResultSet resultSet)
+            throws SQLException {
+
+        Question question = new Question();
+
+        question.setId(resultSet.getLong("id"));
+        question.setSurveyId(resultSet.getLong("survey_id"));
+        question.setQuestionText(
+                resultSet.getString("question_text")
+        );
+        question.setQuestionType(
+                QuestionType.valueOf(
+                        resultSet.getString("question_type")
+                )
+        );
+        question.setRequired(resultSet.getBoolean("required"));
+        question.setPosition(resultSet.getInt("position"));
 
         return question;
     }
