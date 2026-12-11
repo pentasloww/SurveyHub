@@ -25,7 +25,7 @@
             та аналізуйте результати разом із SurveyHub.
         </p>
 
-        <form id="registerForm" class="auth-form">
+        <form id="registerForm" class="auth-form" method="post">
 
             <div class="form-group">
                 <label for="username">Ім'я користувача</label>
@@ -115,6 +115,146 @@
 <footer class="footer">
     <p>© 2026 SurveyHub</p>
 </footer>
+
+<script>
+    const form = document.getElementById("registerForm");
+    const username = document.getElementById("username");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const registerButton = document.getElementById("registerButton");
+    const formMessage = document.getElementById("formMessage");
+
+    let isSubmitting = false;
+
+    const errorMessages = {
+        "Username is required":
+            "Введіть ім'я користувача.",
+
+        "Username must contain 3-50 letters, digits or underscores":
+            "Ім'я повинно містити від 3 до 50 латинських літер, цифр або символів підкреслення.",
+
+        "Email is required":
+            "Введіть електронну пошту.",
+
+        "Invalid email address":
+            "Введіть коректну електронну адресу.",
+
+        "Password is required":
+            "Введіть пароль.",
+
+        "Password must contain 8-128 characters":
+            "Пароль повинен містити від 8 до 128 символів.",
+
+        "Username is already taken":
+            "Це ім'я користувача вже зайняте.",
+
+        "Email is already registered":
+            "Ця електронна пошта вже зареєстрована.",
+
+        "Username or email is already registered":
+            "Користувач із таким ім'ям або поштою вже існує."
+    };
+
+    function showMessage(message, type) {
+        formMessage.textContent = message;
+        formMessage.className = "form-message " + type;
+        formMessage.style.color =
+            type === "success" ? "#15803d" : "#dc2626";
+        formMessage.hidden = false;
+    }
+
+    function hideMessage() {
+        formMessage.hidden = true;
+        formMessage.textContent = "";
+    }
+
+    function updateButton() {
+        const allFieldsFilled =
+            username.value.trim() !== "" &&
+            email.value.trim() !== "" &&
+            password.value !== "" &&
+            confirmPassword.value !== "";
+
+        registerButton.disabled =
+            isSubmitting || !allFieldsFilled;
+    }
+
+    form.addEventListener("input", function () {
+        hideMessage();
+        updateButton();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (isSubmitting) {
+            return;
+        }
+
+        hideMessage();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        if (password.value !== confirmPassword.value) {
+            showMessage("Паролі не збігаються.", "error");
+            return;
+        }
+
+        const requestData = {
+            username: username.value.trim(),
+            email: email.value.trim(),
+            password: password.value
+        };
+
+        isSubmitting = true;
+        registerButton.disabled = true;
+        registerButton.textContent = "Реєстрація...";
+
+        try {
+            const response = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                const message =
+                    errorMessages[data.error] ||
+                    "Не вдалося зареєструватися. Спробуйте ще раз.";
+
+                showMessage(message, "error");
+                return;
+            }
+
+            form.reset();
+
+            showMessage(
+                "Реєстрація успішна! Ваш обліковий запис створено.",
+                "success"
+            );
+
+        } catch (error) {
+            showMessage(
+                "Не вдалося зв'язатися із сервером. Спробуйте пізніше.",
+                "error"
+            );
+        } finally {
+            isSubmitting = false;
+            registerButton.textContent = "Зареєструватися";
+            updateButton();
+        }
+    });
+
+    updateButton();
+</script>
 
 </body>
 </html>
