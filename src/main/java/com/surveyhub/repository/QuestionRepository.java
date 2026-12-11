@@ -102,6 +102,33 @@ public class QuestionRepository {
         return Optional.empty();
     }
 
+    public boolean update(Question question)
+            throws SQLException {
+
+        String sql = """
+                UPDATE questions
+                SET question_text = ?,
+                    question_type = ?,
+                    required = ?
+                WHERE id = ? AND survey_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, question.getQuestionText());
+            statement.setString(2,
+                    question.getQuestionType().name());
+            statement.setBoolean(3, question.isRequired());
+            statement.setLong(4, question.getId());
+            statement.setLong(5, question.getSurveyId());
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private Question mapQuestion(ResultSet resultSet)
             throws SQLException {
 
