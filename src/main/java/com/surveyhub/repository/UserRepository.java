@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Optional;
 
 public class UserRepository {
 
@@ -36,5 +37,40 @@ public class UserRepository {
         }
 
         return user;
+    }
+
+    public Optional<User> findByEmail(String email) throws SQLException {
+        String sql = """
+                SELECT id, username, email, password_hash, created_at
+                FROM users
+                WHERE email = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, email);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    User user = new User();
+
+                    user.setId(resultSet.getLong("id"));
+                    user.setUsername(resultSet.getString("username"));
+                    user.setEmail(resultSet.getString("email"));
+                    user.setPasswordHash(
+                            resultSet.getString("password_hash")
+                    );
+                    user.setCreatedAt(
+                            resultSet.getTimestamp("created_at")
+                                    .toLocalDateTime()
+                    );
+
+                    return Optional.of(user);
+                }
+            }
+        }
+
+        return Optional.empty();
     }
 }
