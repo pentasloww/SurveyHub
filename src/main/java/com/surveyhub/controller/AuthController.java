@@ -17,11 +17,15 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 public class AuthController implements HttpHandler {
 
     private static final int MAX_REQUEST_SIZE = 16_384;
+
+    private static final String SESSION_COOKIE =
+            "surveyhub_session";
 
     private final AuthService authService;
     private final SessionService sessionService;
@@ -50,6 +54,12 @@ public class AuthController implements HttpHandler {
                 case "/api/auth/login" -> {
                     if (requirePost(exchange)) {
                         handleLogin(exchange);
+                    }
+                }
+
+                case "/api/auth/logout" -> {
+                    if (requirePost(exchange)) {
+                        handleLogout(exchange);
                     }
                 }
 
@@ -129,13 +139,17 @@ public class AuthController implements HttpHandler {
 
         UserResponse user = authService.login(request);
 
+        String previousToken = getSessionToken(exchange);
+
+        sessionService.invalidateSession(previousToken);
+
         Session session = sessionService.createSession(
                 user.getId()
         );
 
         exchange.getResponseHeaders().add(
                 "Set-Cookie",
-                "surveyhub_session=" + session.getToken()
+                SESSION_COOKIE + "=" + session.getToken()
                         + "; Path=/"
                         + "; HttpOnly"
                         + "; SameSite=Lax"
@@ -143,6 +157,55 @@ public class AuthController implements HttpHandler {
         );
 
         sendJson(exchange, 200, user);
+    }
+
+    private void handleLogout(
+            HttpExchange exchange
+    ) throws IOException {
+
+        String token = getSessionToken(exchange);
+
+        sessionService.invalidateSession(token);
+
+        exchange.getResponseHeaders().add(
+                "Set-Cookie",
+                SESSION_COOKIE + "="
+                        + "; Path=/"
+                        + "; HttpOnly"
+                        + "; SameSite=Lax"
+                        + "; Max-Age=0"
+        );
+
+        sendJson(exchange, 200,
+                Map.of("message", "Successfully logged out"));
+    }
+
+    private String getSessionToken(HttpExchange exchange) {
+
+        List<String> cookieHeaders =
+                exchange.getRequestHeaders().get("Cookie");
+
+        if (cookieHeaders == null) {
+            return null;
+        }
+
+        for (String header : cookieHeaders) {
+
+            String[] cookies = header.split(";");
+
+            for (String cookie : cookies) {
+
+                String[] parts = cookie.trim().split("=", 2);
+
+                if (parts.length == 2
+                        && SESSION_COOKIE.equals(parts[0])) {
+
+                    return parts[1];
+                }
+            }
+        }
+
+        return null;
     }
 
     private boolean requirePost(
