@@ -3,9 +3,11 @@ package com.surveyhub;
 import com.sun.net.httpserver.HttpServer;
 import com.surveyhub.config.DatabaseConnection;
 import com.surveyhub.config.ServerConfig;
+import com.surveyhub.controller.AuthController;
 import com.surveyhub.controller.HealthController;
 import com.surveyhub.controller.HomeController;
 import com.surveyhub.controller.StaticFileController;
+import com.surveyhub.service.AuthService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -16,25 +18,53 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        try (Connection connection =
+                     DatabaseConnection.getConnection()) {
+
             System.out.println("Database connection successful!");
+
         } catch (SQLException e) {
-            System.err.println("Database connection failed: " + e.getMessage());
+
+            System.err.println(
+                    "Database connection failed: " + e.getMessage()
+            );
+
             return;
         }
 
         HttpServer server = HttpServer.create(
                 new InetSocketAddress(
-                        ServerConfig.HOST, ServerConfig.PORT), 0);
+                        ServerConfig.HOST,
+                        ServerConfig.PORT
+                ), 0
+        );
+
+        AuthService authService = new AuthService();
 
         server.createContext("/", new HomeController());
-        server.createContext("/api/health", new HealthController());
-        server.createContext("/static/", new StaticFileController());
+
+        server.createContext(
+                "/api/health",
+                new HealthController()
+        );
+
+        server.createContext(
+                "/static/",
+                new StaticFileController()
+        );
+
+        server.createContext(
+                "/api/auth/",
+                new AuthController(authService)
+        );
 
         server.start();
 
         System.out.println("SurveyHub server started");
-        System.out.println("http://" + ServerConfig.HOST
-                + ":" + ServerConfig.PORT);
+
+        System.out.println(
+                "http://" + ServerConfig.HOST
+                        + ":" + ServerConfig.PORT
+        );
     }
 }
