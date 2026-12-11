@@ -99,6 +99,32 @@ public class ResponseRepository {
         return responses;
     }
 
+    public long countBySurveyId(Long surveyId)
+            throws SQLException {
+
+        String sql = """
+                SELECT COUNT(*)
+                FROM responses
+                WHERE survey_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, surveyId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        }
+
+        return 0;
+    }
+
     private Response mapResponse(ResultSet resultSet)
             throws SQLException {
 
