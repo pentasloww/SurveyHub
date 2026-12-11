@@ -6,6 +6,7 @@ import com.surveyhub.dto.SurveyResponse;
 import com.surveyhub.exception.ValidationException;
 import com.surveyhub.exception.SurveyNotFoundException;
 import com.surveyhub.model.Survey;
+import com.surveyhub.repository.QuestionRepository;
 import com.surveyhub.repository.ResponseRepository;
 import com.surveyhub.repository.SurveyRepository;
 import com.surveyhub.util.SurveyValidator;
@@ -19,21 +20,43 @@ public class SurveyService {
 
     private final SurveyRepository surveyRepository;
     private final ResponseRepository responseRepository;
+    private final QuestionRepository questionRepository;
 
     public SurveyService() {
-        this(new SurveyRepository(), new ResponseRepository());
+        this(
+                new SurveyRepository(),
+                new ResponseRepository(),
+                new QuestionRepository()
+        );
     }
 
     public SurveyService(SurveyRepository surveyRepository) {
-        this(surveyRepository, new ResponseRepository());
+        this(
+                surveyRepository,
+                new ResponseRepository(),
+                new QuestionRepository()
+        );
     }
 
     public SurveyService(
             SurveyRepository surveyRepository,
             ResponseRepository responseRepository) {
 
+        this(
+                surveyRepository,
+                responseRepository,
+                new QuestionRepository()
+        );
+    }
+
+    public SurveyService(
+            SurveyRepository surveyRepository,
+            ResponseRepository responseRepository,
+            QuestionRepository questionRepository) {
+
         this.surveyRepository = surveyRepository;
         this.responseRepository = responseRepository;
+        this.questionRepository = questionRepository;
     }
 
     public SurveyResponse createSurvey(
@@ -142,6 +165,55 @@ public class SurveyService {
             throw new SurveyNotFoundException(
                     "Survey not found");
         }
+    }
+
+    public SurveyResponse publishSurvey(
+            Long userId,
+            Long surveyId) throws SQLException {
+
+        Survey survey = findOwnedSurvey(userId, surveyId);
+
+        if (questionRepository.findBySurveyId(surveyId).isEmpty()) {
+            throw new ValidationException(
+                    "Cannot publish a survey without questions");
+        }
+
+        return changePublicationStatus(survey, true);
+    }
+
+    public SurveyResponse unpublishSurvey(
+            Long userId,
+            Long surveyId) throws SQLException {
+
+        Survey survey = findOwnedSurvey(userId, surveyId);
+
+        return changePublicationStatus(survey, false);
+    }
+
+    private SurveyResponse changePublicationStatus(
+            Survey survey,
+            boolean published) throws SQLException {
+
+        boolean updated =
+                surveyRepository.updatePublishedStatus(
+                        survey.getId(),
+                        survey.getUserId(),
+                        published
+                );
+
+        if (!updated) {
+            throw new SurveyNotFoundException(
+                    "Survey not found");
+        }
+
+        survey.setPublished(published);
+
+        long responseCount =
+                responseRepository.countBySurveyId(
+                        survey.getId());
+
+        return SurveyResponse.fromSurvey(
+                survey, responseCount);
     }
 
     private Survey findOwnedSurvey(
