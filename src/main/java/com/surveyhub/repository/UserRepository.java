@@ -58,9 +58,7 @@ public class UserRepository {
                     user.setId(resultSet.getLong("id"));
                     user.setUsername(resultSet.getString("username"));
                     user.setEmail(resultSet.getString("email"));
-                    user.setPasswordHash(
-                            resultSet.getString("password_hash")
-                    );
+                    user.setPasswordHash(resultSet.getString("password_hash"));
                     user.setCreatedAt(
                             resultSet.getTimestamp("created_at")
                                     .toLocalDateTime()
@@ -93,9 +91,40 @@ public class UserRepository {
                     user.setId(resultSet.getLong("id"));
                     user.setUsername(resultSet.getString("username"));
                     user.setEmail(resultSet.getString("email"));
-                    user.setPasswordHash(
-                            resultSet.getString("password_hash")
+                    user.setPasswordHash(resultSet.getString("password_hash"));
+                    user.setCreatedAt(
+                            resultSet.getTimestamp("created_at")
+                                    .toLocalDateTime()
                     );
+
+                    return Optional.of(user);
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    public Optional<User> findById(Long id) throws SQLException {
+        String sql = """
+                SELECT id, username, email, password_hash, created_at
+                FROM users
+                WHERE id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setLong(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    User user = new User();
+
+                    user.setId(resultSet.getLong("id"));
+                    user.setUsername(resultSet.getString("username"));
+                    user.setEmail(resultSet.getString("email"));
+                    user.setPasswordHash(resultSet.getString("password_hash"));
                     user.setCreatedAt(
                             resultSet.getTimestamp("created_at")
                                     .toLocalDateTime()
