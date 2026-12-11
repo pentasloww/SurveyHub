@@ -109,6 +109,32 @@ public class AnswerRepository {
         return answers;
     }
 
+    public long countByOptionId(Long optionId)
+            throws SQLException {
+
+        String sql = """
+                SELECT COUNT(*)
+                FROM answers
+                WHERE option_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, optionId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong(1);
+                }
+            }
+        }
+
+        return 0;
+    }
+
     private Answer mapAnswer(ResultSet resultSet)
             throws SQLException {
 
