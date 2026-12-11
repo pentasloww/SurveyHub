@@ -7,8 +7,10 @@ import com.surveyhub.controller.AuthController;
 import com.surveyhub.controller.HealthController;
 import com.surveyhub.controller.HomeController;
 import com.surveyhub.controller.StaticFileController;
+import com.surveyhub.controller.SurveyController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
+import com.surveyhub.service.SurveyService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -17,17 +19,20 @@ import java.sql.SQLException;
 
 public class Main {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args)
+            throws IOException {
 
         try (Connection connection =
                      DatabaseConnection.getConnection()) {
 
-            System.out.println("Database connection successful!");
+            System.out.println(
+                    "Database connection successful!");
 
         } catch (SQLException e) {
 
             System.err.println(
-                    "Database connection failed: " + e.getMessage()
+                    "Database connection failed: "
+                            + e.getMessage()
             );
 
             return;
@@ -41,7 +46,10 @@ public class Main {
         );
 
         AuthService authService = new AuthService();
+
         SessionService sessionService = new SessionService();
+
+        SurveyService surveyService = new SurveyService();
 
         server.createContext(
                 "/",
@@ -63,6 +71,15 @@ public class Main {
                 new AuthController(
                         authService,
                         sessionService
+                )
+        );
+
+        server.createContext(
+                "/api/surveys",
+                new SurveyController(
+                        surveyService,
+                        sessionService,
+                        authService
                 )
         );
 
