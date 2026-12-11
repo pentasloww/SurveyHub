@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class SurveyRepository {
 
@@ -67,6 +68,29 @@ public class SurveyRepository {
         }
 
         return surveys;
+    }
+
+    public Optional<Survey> findById(Long id) throws SQLException {
+        String sql = """
+                SELECT id, user_id, title, description,
+                       share_token, published, created_at
+                FROM surveys
+                WHERE id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setLong(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapSurvey(resultSet));
+                }
+            }
+        }
+
+        return Optional.empty();
     }
 
     private Survey mapSurvey(ResultSet resultSet) throws SQLException {
