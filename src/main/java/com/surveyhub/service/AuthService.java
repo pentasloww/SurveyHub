@@ -1,8 +1,10 @@
 package com.surveyhub.service;
 
 import com.surveyhub.dto.RegisterRequest;
+import com.surveyhub.dto.LoginRequest;
 import com.surveyhub.dto.UserResponse;
 import com.surveyhub.exception.DuplicateUserException;
+import com.surveyhub.exception.AuthenticationException;
 import com.surveyhub.model.User;
 import com.surveyhub.repository.UserRepository;
 import com.surveyhub.util.AuthValidator;
@@ -70,5 +72,34 @@ public class AuthService {
 
             throw e;
         }
+    }
+
+    public UserResponse login(LoginRequest request)
+            throws SQLException {
+
+        AuthValidator.validateLogin(request);
+
+        String email = request.getEmail()
+                .toLowerCase(Locale.ROOT);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new AuthenticationException(
+                                "Invalid email or password"
+                        )
+                );
+
+        boolean validPassword = PasswordUtils.verifyPassword(
+                request.getPassword(),
+                user.getPasswordHash()
+        );
+
+        if (!validPassword) {
+            throw new AuthenticationException(
+                    "Invalid email or password"
+            );
+        }
+
+        return UserResponse.fromUser(user);
     }
 }
