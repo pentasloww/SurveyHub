@@ -10,6 +10,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue?style=for-the-badge&logo=postgresql)
 ![Maven](https://img.shields.io/badge/Maven-Build-red?style=for-the-badge&logo=apachemaven)
+![Tests](https://img.shields.io/badge/Tests-31%2F31_Passed-brightgreen?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=for-the-badge)
 
 </div>
@@ -24,6 +25,8 @@
 
 Проєкт розробляється в межах навчального курсу Java Professional без використання Spring Framework.
 
+Основна мета проєкту — практичне застосування Java, JDBC, SQL, HTTP, багатошарової архітектури та автоматизованого тестування.
+
 ## 🚀 Функціональні можливості
 
 | Можливість | Статус |
@@ -32,12 +35,16 @@
 | Підключення PostgreSQL | ✅ Реалізовано |
 | Головна сторінка | ✅ Реалізовано |
 | Моделі предметної області | ✅ Реалізовано |
-| Збереження користувачів | ✅ Реалізовано |
-| Пошук користувачів | ✅ Реалізовано |
-| Збереження та пошук опитувань за власником | 🛠️ У розробці |
+| Збереження та пошук користувачів | ✅ Реалізовано |
+| CRUD-операції з опитуваннями на рівні БД | ✅ Реалізовано |
+| CRUD-операції із запитаннями на рівні БД | ✅ Реалізовано |
+| CRUD-операції з варіантами відповідей на рівні БД | ✅ Реалізовано |
+| Пошук опитування за унікальним токеном | ✅ Реалізовано |
+| Керування статусом публікації на рівні БД | ✅ Реалізовано |
+| Збереження проходжень опитувань | 🛠️ У розробці |
+| Збереження відповідей респондентів | 📋 Заплановано |
 | Реєстрація та авторизація | 📋 Заплановано |
 | Створення та редагування опитувань через сайт | 📋 Заплановано |
-| Запитання різних типів | 📋 Заплановано |
 | Публікація за унікальним посиланням | 📋 Заплановано |
 | Анонімне проходження опитувань | 📋 Заплановано |
 | Статистика відповідей | 📋 Заплановано |
@@ -47,6 +54,11 @@
 
 ### Backend
 
+![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![JDBC](https://img.shields.io/badge/JDBC-007396?style=flat-square)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
+![Gson](https://img.shields.io/badge/Gson-4285F4?style=flat-square)
+
 - Java 21
 - Java HttpServer
 - JDBC
@@ -55,21 +67,34 @@
 
 ### Frontend
 
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+
 - HTML5
 - CSS3
 - JavaScript (заплановано)
 
 ### Database
 
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+
 - PostgreSQL 18
 - SQL
 
 ### Testing
 
+![JUnit](https://img.shields.io/badge/JUnit_5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![Mockito](https://img.shields.io/badge/Mockito-78A641?style=flat-square)
+
 - JUnit 5
-- Mockito
+- Mockito (підключено для подальшого тестування)
 
 ### Development tools
+
+![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-000000?style=flat-square&logo=intellijidea&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
 
 - IntelliJ IDEA
 - Git
@@ -80,7 +105,7 @@
 
 Проєкт розробляється з використанням багатошарової архітектури, яка дозволяє розділити обробку HTTP-запитів, бізнес-логіку та роботу з базою даних.
 
-Цільова архітектура:
+### Цільова архітектура
 
 ```mermaid
 flowchart TD
@@ -105,6 +130,8 @@ flowchart TD
 | Config | Налаштування сервера та бази даних |
 | Util | Допоміжні методи |
 | Exception | Обробка помилок застосунку |
+
+На поточному етапі основна увага приділяється реалізації та тестуванню шару доступу до даних.
 
 Сервісний шар, DTO та власні винятки будуть реалізовані на наступних етапах.
 
@@ -133,7 +160,10 @@ SurveyHub/
 │   │   │   │   └── Answer.java
 │   │   │   ├── repository/
 │   │   │   │   ├── UserRepository.java
-│   │   │   │   └── SurveyRepository.java
+│   │   │   │   ├── SurveyRepository.java
+│   │   │   │   ├── QuestionRepository.java
+│   │   │   │   ├── QuestionOptionRepository.java
+│   │   │   │   └── ResponseRepository.java
 │   │   │   ├── util/
 │   │   │   │   └── HttpUtils.java
 │   │   │   └── Main.java
@@ -145,7 +175,10 @@ SurveyHub/
 │   │           └── style.css
 │   └── test/
 │       └── java/com/surveyhub/repository/
-│           └── UserRepositoryTest.java
+│           ├── UserRepositoryTest.java
+│           ├── SurveyRepositoryTest.java
+│           ├── QuestionRepositoryTest.java
+│           └── QuestionOptionRepositoryTest.java
 ├── pom.xml
 ├── README.md
 ├── SDLC.md
@@ -181,7 +214,17 @@ erDiagram
     QUESTION_OPTIONS o|--o{ ANSWERS : selected
 ```
 
-У базі даних використовуються первинні та зовнішні ключі, обмеження унікальності, перевірки значень та каскадне видалення залежних записів.
+У базі даних використовуються:
+
+- Первинні та зовнішні ключі.
+- Обмеження унікальності.
+- Перевірки допустимих значень.
+- Каскадне видалення залежних записів.
+- Автоматична генерація ідентифікаторів.
+- Автоматичне збереження дати створення записів.
+- Контроль цілісності даних.
+
+Структура бази даних описана у файлі `src/main/resources/db/schema.sql`.
 
 ## 📝 Типи запитань
 
@@ -193,11 +236,17 @@ erDiagram
 
 Типи запитань представлені за допомогою enum `QuestionType`.
 
+Кожне запитання має власну позицію в опитуванні та ознаку обов'язковості.
+
+Варіанти відповідей також мають визначену позицію, що дозволяє отримувати їх у правильному порядку.
+
 ## 📦 Repository Layer
 
 Репозиторії забезпечують взаємодію Java-застосунку з PostgreSQL через JDBC.
 
 ### UserRepository
+
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
 
 | Метод | Призначення |
 |---|---|
@@ -208,12 +257,75 @@ erDiagram
 
 ### SurveyRepository
 
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
+
 | Метод | Призначення |
 |---|---|
 | save() | Збереження нового опитування |
 | findByUserId() | Отримання опитувань користувача |
+| findById() | Пошук опитування за ідентифікатором |
+| findByShareToken() | Пошук за унікальним токеном |
+| update() | Оновлення назви та опису |
+| updatePublishedStatus() | Зміна статусу публікації |
+| delete() | Видалення опитування |
 
-Для виконання SQL-запитів використовується PreparedStatement, а для автоматичного закриття ресурсів — try-with-resources.
+Операції редагування, публікації та видалення враховують ідентифікатор власника опитування.
+
+### QuestionRepository
+
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
+
+| Метод | Призначення |
+|---|---|
+| save() | Збереження нового запитання |
+| findBySurveyId() | Отримання запитань опитування |
+| findById() | Пошук запитання за ідентифікатором |
+| update() | Оновлення тексту, типу та обов'язковості |
+| delete() | Видалення запитання |
+
+Запитання повертаються у порядку їхніх позицій.
+
+### QuestionOptionRepository
+
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
+
+| Метод | Призначення |
+|---|---|
+| save() | Збереження варіанта відповіді |
+| findByQuestionId() | Отримання варіантів відповідей запитання |
+| findById() | Пошук варіанта за ідентифікатором |
+| update() | Оновлення тексту варіанта |
+| delete() | Видалення варіанта відповіді |
+
+Репозиторій забезпечує отримання варіантів відповідей у визначеному порядку та враховує їхню належність до конкретного запитання під час редагування і видалення.
+
+### ResponseRepository
+
+![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=flat-square)
+
+| Метод | Призначення |
+|---|---|
+| save() | Збереження проходження опитування |
+
+Під час збереження PostgreSQL автоматично генерує ідентифікатор проходження та дату його створення.
+
+Подальша реалізація передбачає отримання проходжень, підрахунок результатів та інтеграційне тестування.
+
+### AnswerRepository
+
+![Status](https://img.shields.io/badge/Status-Planned-lightgrey?style=flat-square)
+
+Репозиторій призначатиметься для збереження та отримання відповідей респондентів.
+
+### Особливості реалізації
+
+- Використання PreparedStatement.
+- Параметризовані SQL-запити.
+- Автоматичне закриття ресурсів через try-with-resources.
+- Перетворення результатів SQL-запитів на Java-об'єкти.
+- Використання Optional для пошуку окремих записів.
+- Використання List для отримання колекцій записів.
+- Перевірка належності записів під час редагування та видалення.
 
 ## 🌐 HTTP Endpoints
 
@@ -223,43 +335,96 @@ erDiagram
 | GET | /api/health | Перевірка доступності сервера |
 | GET | /static/ | Статичні ресурси |
 
-Перелік API буде розширюватися під час розробки.
+Перелік API буде розширюватися під час реалізації сервісного шару та основного функціоналу застосунку.
 
 ## 🧪 Тестування
 
 Для перевірки роботи застосунку використовується JUnit 5.
 
+Інтеграційні тести виконуються з використанням реальної бази даних PostgreSQL.
+
+<div align="center">
+
+![Tests](https://img.shields.io/badge/Total_Tests-31-blue?style=for-the-badge)
+![Passed](https://img.shields.io/badge/Passed-31-brightgreen?style=for-the-badge)
+![Failed](https://img.shields.io/badge/Failed-0-success?style=for-the-badge)
+![Success](https://img.shields.io/badge/Success_Rate-100%25-brightgreen?style=for-the-badge)
+
+</div>
+
 ### Поточні результати
 
-| Тест | Результат |
-|---|---|
-| shouldSaveAndFindUser | ✅ Passed |
-| shouldReturnEmptyWhenUserDoesNotExist | ✅ Passed |
+| Тестовий клас | Кількість тестів | Результат |
+|---|---:|---|
+| UserRepositoryTest | 2/2 | ✅ Passed |
+| SurveyRepositoryTest | 9/9 | ✅ Passed |
+| QuestionRepositoryTest | 10/10 | ✅ Passed |
+| QuestionOptionRepositoryTest | 10/10 | ✅ Passed |
+| **Всього** | **31/31** | **✅ Passed** |
 
-**Tests passed: 2/2**
+### Покриття репозиторіїв інтеграційними тестами
 
-Інтеграційні тести UserRepository перевіряють реальну взаємодію з PostgreSQL, збереження користувача та пошук записів.
+```mermaid
+pie showData
+    title Integration Tests
+    "UserRepository" : 2
+    "SurveyRepository" : 9
+    "QuestionRepository" : 10
+    "QuestionOptionRepository" : 10
+```
 
-Тестові записи видаляються після завершення перевірки.
+### Що перевіряється
 
-Для запуску інтеграційних тестів необхідно налаштувати підключення до бази даних та змінну середовища DB_PASSWORD.
+- Збереження записів у PostgreSQL.
+- Пошук за ідентифікатором.
+- Пошук користувачів за електронною поштою та іменем.
+- Отримання опитувань конкретного користувача.
+- Пошук опитувань за унікальним токеном.
+- Редагування та видалення записів.
+- Зміна статусу публікації опитувань.
+- Підтримка різних типів запитань.
+- Правильний порядок запитань і варіантів відповідей.
+- Обробка пошуку неіснуючих записів.
+- Перевірка належності записів.
+- Обмеження унікальності позицій.
+- Каскадне видалення варіантів відповідей.
 
-Тестування SurveyRepository заплановано на наступних етапах.
+Тестові записи створюються під час виконання тестів та видаляються після завершення перевірки.
+
+### Запуск тестів
+
+Перед запуском необхідно налаштувати PostgreSQL, створити таблиці та встановити змінну середовища `DB_PASSWORD`.
+
+Тести можна запускати через IntelliJ IDEA або Maven:
+
+```bash
+mvn test
+```
+
+На поточному етапі інтеграційні тести використовують локальну базу даних розробки. Надалі передбачається налаштування окремої тестової бази даних.
+
+Тестування ResponseRepository та AnswerRepository буде реалізовано на наступних етапах.
 
 ## 🔐 Безпека
 
-На поточному етапі реалізовано:
+### Реалізовано
 
-- Використання параметризованих SQL-запитів.
+- Використання параметризованих SQL-запитів для захисту від SQL-ін'єкцій.
 - Збереження пароля бази даних у змінній середовища.
 - Обмеження цілісності даних на рівні PostgreSQL.
+- Перевірка ідентифікатора власника під час операцій з опитуваннями.
+- Перевірка належності запитань та варіантів відповідей.
+- Автоматичне закриття підключень до бази даних.
 
-Заплановано:
+### Заплановано
 
 - Безпечне хешування паролів користувачів.
-- Авторизацію та керування сесіями.
-- Валідацію вхідних даних.
-- Перевірку прав доступу до опитувань.
+- Авторизація та керування сесіями.
+- Валідація вхідних даних.
+- Перевірка прав доступу на рівні сервісного шару.
+- Перевірка коректності відповідей респондентів.
+- Транзакційне збереження проходжень та відповідей.
+- Централізована обробка помилок.
 
 ## 📌 Етапи розробки
 
@@ -269,45 +434,74 @@ erDiagram
 - [x] Налаштування Maven
 - [x] Підключення залежностей
 - [x] Підготовка SDLC та SDD
+- [x] Формування структури проєкту
 
 ### Етап 2. Сервер та база даних
 
 - [x] Створення HTTP-сервера
+- [x] Налаштування конфігурації сервера
+- [x] Реалізація Health Endpoint
 - [x] Налаштування PostgreSQL
 - [x] Створення SQL-схеми
 - [x] Реалізація JDBC-підключення
+- [x] Налаштування змінних середовища
 
-### Етап 3. Backend
+### Етап 3. Backend — Repository Layer
 
 - [x] Створення моделей даних
 - [x] Реалізація UserRepository
 - [x] Інтеграційні тести UserRepository
-- [ ] Завершення SurveyRepository
-- [ ] Реалізація QuestionRepository
-- [ ] Реалізація QuestionOptionRepository
-- [ ] Реалізація ResponseRepository
+- [x] Реалізація SurveyRepository
+- [x] Інтеграційні тести SurveyRepository
+- [x] Реалізація QuestionRepository
+- [x] Інтеграційні тести QuestionRepository
+- [x] Реалізація QuestionOptionRepository
+- [x] Інтеграційні тести QuestionOptionRepository
+- [x] Базове збереження проходжень у ResponseRepository
+- [ ] Завершення ResponseRepository
+- [ ] Інтеграційні тести ResponseRepository
 - [ ] Реалізація AnswerRepository
-- [ ] Реалізація сервісного шару
-- [ ] Реєстрація та авторизація
-- [ ] Розробка API
+- [ ] Інтеграційні тести AnswerRepository
 
-### Етап 4. Frontend
+### Етап 4. Backend — Service Layer та API
+
+- [ ] Створення DTO
+- [ ] Реалізація власних винятків
+- [ ] Валідація вхідних даних
+- [ ] Хешування паролів
+- [ ] Реєстрація користувачів
+- [ ] Авторизація користувачів
+- [ ] Керування сесіями
+- [ ] Сервіс керування опитуваннями
+- [ ] Сервіс керування запитаннями
+- [ ] Сервіс проходження опитувань
+- [ ] Транзакційне збереження відповідей
+- [ ] Сервіс статистики
+- [ ] Експорт результатів у CSV
+- [ ] Реалізація HTTP API
+- [ ] Тестування бізнес-логіки
+
+### Етап 5. Frontend
 
 - [x] Створення головної сторінки
 - [x] Базове оформлення CSS
+- [x] Обробка статичних ресурсів
 - [ ] Сторінка реєстрації
 - [ ] Сторінка авторизації
 - [ ] Особистий кабінет
 - [ ] Конструктор опитувань
 - [ ] Сторінка проходження опитування
 - [ ] Сторінка результатів
+- [ ] Інтеграція з HTTP API
+- [ ] Адаптивне оформлення
 
-### Етап 5. Завершення проєкту
+### Етап 6. Завершення проєкту
 
-- [ ] Тестування основного функціоналу
+- [ ] Комплексне тестування
 - [ ] Виправлення помилок
 - [ ] Рефакторинг
-- [ ] Оновлення документації
+- [ ] Фінальне оновлення документації
+- [ ] Підготовка демонстраційних даних
 - [ ] Підготовка до захисту
 
 ## 💻 Локальний запуск
@@ -334,7 +528,7 @@ CREATE DATABASE surveyhub;
 
 ### 3. Створення таблиць
 
-Підключитися до бази даних surveyhub та виконати SQL-скрипт:
+Підключитися до бази даних `surveyhub` та виконати SQL-скрипт:
 
 ```text
 src/main/resources/db/schema.sql
@@ -349,17 +543,55 @@ Database: surveyhub
 Username: postgres
 ```
 
-Встановити змінну середовища DB_PASSWORD зі своїм паролем PostgreSQL у Run Configuration.
+Встановити змінну середовища `DB_PASSWORD` зі своїм паролем PostgreSQL у Run Configuration.
 
-### 5. Запуск застосунку
+Пароль бази даних не потрібно додавати до вихідного коду або GitHub-репозиторію.
 
-Запустити клас Main.java через IntelliJ IDEA.
+### 5. Збірка проєкту
 
-Після успішного запуску відкрити:
+```bash
+mvn clean compile
+```
+
+### 6. Запуск застосунку
+
+Запустити клас `Main.java` через IntelliJ IDEA.
+
+При успішному запуску в консолі з'явиться:
 
 ```text
+Database connection successful!
+SurveyHub server started
 http://localhost:8080
 ```
+
+Після запуску відкрити у браузері:
+
+[http://localhost:8080](http://localhost:8080)
+
+### 7. Перевірка доступності сервера
+
+[http://localhost:8080/api/health](http://localhost:8080/api/health)
+
+## 📚 Документація
+
+| Документ | Опис |
+|---|---|
+| [README.md](README.md) | Загальна інформація про проєкт |
+| [SDLC.md](SDLC.md) | Життєвий цикл розробки програмного забезпечення |
+| [SDD.md](SDD.md) | Опис архітектури та проєктування системи |
+| [schema.sql](src/main/resources/db/schema.sql) | Структура бази даних |
+| [pom.xml](pom.xml) | Конфігурація Maven та залежності |
+
+## 📈 Поточний стан розробки
+
+На поточному етапі створено основу вебзастосунку, налаштовано HTTP-сервер, реалізовано структуру бази даних та основні операції доступу до даних.
+
+Чотири репозиторії реалізовано та перевірено інтеграційними тестами. Розпочато реалізацію ResponseRepository.
+
+Усі 31 інтеграційний тест успішно пройдено.
+
+Наступним етапом є завершення шару Repository, реалізація сервісного шару, авторизації та основного HTTP API.
 
 ## 👨‍💻 Автор
 
@@ -376,6 +608,9 @@ http://localhost:8080
 ### 📊 SurveyHub
 
 **Create. Share. Analyze.**
+
+![Java](https://img.shields.io/badge/Made_with-Java-orange?style=flat-square&logo=openjdk)
+![PostgreSQL](https://img.shields.io/badge/Powered_by-PostgreSQL-blue?style=flat-square&logo=postgresql)
 
 🚧 Project is under active development 🚧
 
