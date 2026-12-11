@@ -93,6 +93,31 @@ public class SurveyRepository {
         return Optional.empty();
     }
 
+    public Optional<Survey> findByShareToken(String shareToken)
+            throws SQLException {
+
+        String sql = """
+                SELECT id, user_id, title, description,
+                       share_token, published, created_at
+                FROM surveys
+                WHERE share_token = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, shareToken);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapSurvey(resultSet));
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
     private Survey mapSurvey(ResultSet resultSet) throws SQLException {
         Survey survey = new Survey();
 
