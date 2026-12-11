@@ -8,6 +8,7 @@ import com.surveyhub.controller.HealthController;
 import com.surveyhub.controller.HomeController;
 import com.surveyhub.controller.StaticFileController;
 import com.surveyhub.service.AuthService;
+import com.surveyhub.service.SessionService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -40,8 +41,12 @@ public class Main {
         );
 
         AuthService authService = new AuthService();
+        SessionService sessionService = new SessionService();
 
-        server.createContext("/", new HomeController());
+        server.createContext(
+                "/",
+                new HomeController()
+        );
 
         server.createContext(
                 "/api/health",
@@ -55,7 +60,10 @@ public class Main {
 
         server.createContext(
                 "/api/auth/",
-                new AuthController(authService)
+                new AuthController(
+                        authService,
+                        sessionService
+                )
         );
 
         server.start();

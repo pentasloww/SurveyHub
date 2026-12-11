@@ -2,11 +2,15 @@ package com.surveyhub.controller;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.surveyhub.dto.LoginRequest;
 import com.surveyhub.dto.RegisterRequest;
 import com.surveyhub.dto.UserResponse;
+import com.surveyhub.exception.AuthenticationException;
 import com.surveyhub.exception.DuplicateUserException;
 import com.surveyhub.exception.ValidationException;
+import com.surveyhub.model.Session;
 import com.surveyhub.service.AuthService;
+import com.surveyhub.service.SessionService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -20,10 +24,15 @@ public class AuthController implements HttpHandler {
     private static final int MAX_REQUEST_SIZE = 16_384;
 
     private final AuthService authService;
+    private final SessionService sessionService;
     private final Gson gson = new Gson();
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            SessionService sessionService
+    ) {
         this.authService = authService;
+        this.sessionService = sessionService;
     }
 
     @Override
@@ -31,54 +40,24 @@ public class AuthController implements HttpHandler {
         try {
             String path = exchange.getRequestURI().getPath();
 
-            if (!"/api/auth/register".equals(path)) {
-                sendJson(exchange, 404,
-                        Map.of("error", "Endpoint not found"));
-                return;
+            switch (path) {
+                case "/api/auth/register" -> {
+                    if (requirePost(exchange)) {
+                        handleRegistration(exchange);
+                    }
+                }
+
+                case "/api/auth/login" -> {
+                    if (requirePost(exchange)) {
+                        handleLogin(exchange);
+                    }
+                }
+
+                default -> sendJson(
+                        exchange, 404,
+                        Map.of("error", "Endpoint not found")
+                );
             }
-
-            if (!"POST".equalsIgnoreCase(
-                    exchange.getRequestMethod())) {
-
-                exchange.getResponseHeaders().set("Allow", "POST");
-
-                sendJson(exchange, 405,
-                        Map.of("error", "Method not allowed"));
-                return;
-            }
-
-            handleRegistration(exchange);
-
-        } finally {
-            exchange.close();
-        }
-    }
-
-    private void handleRegistration(
-            HttpExchange exchange
-    ) throws IOException {
-
-        try {
-            byte[] body = exchange.getRequestBody()
-                    .readNBytes(MAX_REQUEST_SIZE + 1);
-
-            if (body.length > MAX_REQUEST_SIZE) {
-                sendJson(exchange, 413,
-                        Map.of("error", "Request body is too large"));
-                return;
-            }
-
-            String json = new String(
-                    body, StandardCharsets.UTF_8
-            );
-
-            RegisterRequest request = gson.fromJson(
-                    json, RegisterRequest.class
-            );
-
-            UserResponse user = authService.register(request);
-
-            sendJson(exchange, 201, user);
 
         } catch (JsonParseException e) {
 
@@ -95,16 +74,115 @@ public class AuthController implements HttpHandler {
             sendJson(exchange, 409,
                     Map.of("error", e.getMessage()));
 
+        } catch (AuthenticationException e) {
+
+            sendJson(exchange, 401,
+                    Map.of("error", e.getMessage()));
+
         } catch (SQLException e) {
 
             System.err.println(
-                    "Registration database error: "
+                    "Authentication database error: "
                             + e.getSQLState()
             );
 
             sendJson(exchange, 500,
                     Map.of("error", "Internal server error"));
+
+        } finally {
+            exchange.close();
         }
+    }
+
+    private void handleRegistration(
+            HttpExchange exchange
+    ) throws IOException, SQLException {
+
+        String json = readRequestBody(exchange);
+
+        if (json == null) {
+            return;
+        }
+
+        RegisterRequest request = gson.fromJson(
+                json, RegisterRequest.class
+        );
+
+        UserResponse user = authService.register(request);
+
+        sendJson(exchange, 201, user);
+    }
+
+    private void handleLogin(
+            HttpExchange exchange
+    ) throws IOException, SQLException {
+
+        String json = readRequestBody(exchange);
+
+        if (json == null) {
+            return;
+        }
+
+        LoginRequest request = gson.fromJson(
+                json, LoginRequest.class
+        );
+
+        UserResponse user = authService.login(request);
+
+        Session session = sessionService.createSession(
+                user.getId()
+        );
+
+        exchange.getResponseHeaders().add(
+                "Set-Cookie",
+                "surveyhub_session=" + session.getToken()
+                        + "; Path=/"
+                        + "; HttpOnly"
+                        + "; SameSite=Lax"
+                        + "; Max-Age=86400"
+        );
+
+        sendJson(exchange, 200, user);
+    }
+
+    private boolean requirePost(
+            HttpExchange exchange
+    ) throws IOException {
+
+        if (!"POST".equalsIgnoreCase(
+                exchange.getRequestMethod())) {
+
+            exchange.getResponseHeaders().set(
+                    "Allow", "POST"
+            );
+
+            sendJson(exchange, 405,
+                    Map.of("error", "Method not allowed"));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private String readRequestBody(
+            HttpExchange exchange
+    ) throws IOException {
+
+        byte[] body = exchange.getRequestBody()
+                .readNBytes(MAX_REQUEST_SIZE + 1);
+
+        if (body.length > MAX_REQUEST_SIZE) {
+
+            sendJson(exchange, 413,
+                    Map.of("error", "Request body is too large"));
+
+            return null;
+        }
+
+        return new String(
+                body, StandardCharsets.UTF_8
+        );
     }
 
     private void sendJson(
