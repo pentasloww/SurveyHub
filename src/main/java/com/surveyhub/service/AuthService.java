@@ -25,8 +25,9 @@ public class AuthService {
         this.userRepository = userRepository;
     }
 
-    public UserResponse register(RegisterRequest request)
-            throws SQLException {
+    public UserResponse register(
+            RegisterRequest request
+    ) throws SQLException {
 
         AuthValidator.validateRegistration(request);
 
@@ -74,8 +75,9 @@ public class AuthService {
         }
     }
 
-    public UserResponse login(LoginRequest request)
-            throws SQLException {
+    public UserResponse login(
+            LoginRequest request
+    ) throws SQLException {
 
         AuthValidator.validateLogin(request);
 
@@ -99,6 +101,26 @@ public class AuthService {
                     "Invalid email or password"
             );
         }
+
+        return UserResponse.fromUser(user);
+    }
+
+    public UserResponse getCurrentUser(
+            Long userId
+    ) throws SQLException {
+
+        if (userId == null || userId <= 0) {
+            throw new AuthenticationException(
+                    "Authentication required"
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new AuthenticationException(
+                                "User no longer exists"
+                        )
+                );
 
         return UserResponse.fromUser(user);
     }

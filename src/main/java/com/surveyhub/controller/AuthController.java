@@ -45,21 +45,28 @@ public class AuthController implements HttpHandler {
             String path = exchange.getRequestURI().getPath();
 
             switch (path) {
+
                 case "/api/auth/register" -> {
-                    if (requirePost(exchange)) {
+                    if (requireMethod(exchange, "POST")) {
                         handleRegistration(exchange);
                     }
                 }
 
                 case "/api/auth/login" -> {
-                    if (requirePost(exchange)) {
+                    if (requireMethod(exchange, "POST")) {
                         handleLogin(exchange);
                     }
                 }
 
                 case "/api/auth/logout" -> {
-                    if (requirePost(exchange)) {
+                    if (requireMethod(exchange, "POST")) {
                         handleLogout(exchange);
+                    }
+                }
+
+                case "/api/auth/me" -> {
+                    if (requireMethod(exchange, "GET")) {
+                        handleCurrentUser(exchange);
                     }
                 }
 
@@ -167,6 +174,47 @@ public class AuthController implements HttpHandler {
 
         sessionService.invalidateSession(token);
 
+        clearSessionCookie(exchange);
+
+        sendJson(exchange, 200,
+                Map.of("message", "Successfully logged out"));
+    }
+
+    private void handleCurrentUser(
+            HttpExchange exchange
+    ) throws IOException, SQLException {
+
+        String token = getSessionToken(exchange);
+
+        Long userId = sessionService.getUserId(token)
+                .orElse(null);
+
+        if (userId == null) {
+
+            clearSessionCookie(exchange);
+
+            throw new AuthenticationException(
+                    "Authentication required"
+            );
+        }
+
+        try {
+            UserResponse user = authService.getCurrentUser(userId);
+
+            sendJson(exchange, 200, user);
+
+        } catch (AuthenticationException e) {
+
+            sessionService.invalidateSession(token);
+
+            clearSessionCookie(exchange);
+
+            throw e;
+        }
+    }
+
+    private void clearSessionCookie(HttpExchange exchange) {
+
         exchange.getResponseHeaders().add(
                 "Set-Cookie",
                 SESSION_COOKIE + "="
@@ -175,9 +223,6 @@ public class AuthController implements HttpHandler {
                         + "; SameSite=Lax"
                         + "; Max-Age=0"
         );
-
-        sendJson(exchange, 200,
-                Map.of("message", "Successfully logged out"));
     }
 
     private String getSessionToken(HttpExchange exchange) {
@@ -208,15 +253,16 @@ public class AuthController implements HttpHandler {
         return null;
     }
 
-    private boolean requirePost(
-            HttpExchange exchange
+    private boolean requireMethod(
+            HttpExchange exchange,
+            String method
     ) throws IOException {
 
-        if (!"POST".equalsIgnoreCase(
+        if (!method.equalsIgnoreCase(
                 exchange.getRequestMethod())) {
 
             exchange.getResponseHeaders().set(
-                    "Allow", "POST"
+                    "Allow", method
             );
 
             sendJson(exchange, 405,
