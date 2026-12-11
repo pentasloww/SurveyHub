@@ -1,4 +1,3 @@
-
 # 📊 SurveyHub
 
 <div align="center">
@@ -10,7 +9,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue?style=for-the-badge&logo=postgresql)
 ![Maven](https://img.shields.io/badge/Maven-Build-red?style=for-the-badge&logo=apachemaven)
-![Tests](https://img.shields.io/badge/Tests-31%2F31_Passed-brightgreen?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-60%2F60_Passed-brightgreen?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=for-the-badge)
 
 </div>
@@ -41,8 +40,10 @@
 | CRUD-операції з варіантами відповідей на рівні БД | ✅ Реалізовано |
 | Пошук опитування за унікальним токеном | ✅ Реалізовано |
 | Керування статусом публікації на рівні БД | ✅ Реалізовано |
-| Збереження проходжень опитувань | 🛠️ У розробці |
-| Збереження відповідей респондентів | 📋 Заплановано |
+| Збереження проходжень опитувань на рівні БД | ✅ Реалізовано |
+| Збереження відповідей респондентів на рівні БД | ✅ Реалізовано |
+| Транзакційне збереження проходжень та відповідей | ✅ Реалізовано |
+| Підрахунок вибраних варіантів на рівні БД | ✅ Реалізовано |
 | Реєстрація та авторизація | 📋 Заплановано |
 | Створення та редагування опитувань через сайт | 📋 Заплановано |
 | Публікація за унікальним посиланням | 📋 Заплановано |
@@ -131,7 +132,7 @@ flowchart TD
 | Util | Допоміжні методи |
 | Exception | Обробка помилок застосунку |
 
-На поточному етапі основна увага приділяється реалізації та тестуванню шару доступу до даних.
+Основний шар доступу до даних реалізовано. Окремий SubmissionRepository забезпечує атомарне збереження проходження та відповідей через одне JDBC-підключення.
 
 Сервісний шар, DTO та власні винятки будуть реалізовані на наступних етапах.
 
@@ -163,7 +164,9 @@ SurveyHub/
 │   │   │   │   ├── SurveyRepository.java
 │   │   │   │   ├── QuestionRepository.java
 │   │   │   │   ├── QuestionOptionRepository.java
-│   │   │   │   └── ResponseRepository.java
+│   │   │   │   ├── ResponseRepository.java
+│   │   │   │   ├── AnswerRepository.java
+│   │   │   │   └── SubmissionRepository.java
 │   │   │   ├── util/
 │   │   │   │   └── HttpUtils.java
 │   │   │   └── Main.java
@@ -178,7 +181,10 @@ SurveyHub/
 │           ├── UserRepositoryTest.java
 │           ├── SurveyRepositoryTest.java
 │           ├── QuestionRepositoryTest.java
-│           └── QuestionOptionRepositoryTest.java
+│           ├── QuestionOptionRepositoryTest.java
+│           ├── ResponseRepositoryTest.java
+│           ├── AnswerRepositoryTest.java
+│           └── SubmissionRepositoryTest.java
 ├── pom.xml
 ├── README.md
 ├── SDLC.md
@@ -301,21 +307,55 @@ erDiagram
 
 ### ResponseRepository
 
-![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
 
 | Метод | Призначення |
 |---|---|
 | save() | Збереження проходження опитування |
+| findById() | Пошук проходження за ідентифікатором |
+| findBySurveyId() | Отримання проходжень конкретного опитування |
+| countBySurveyId() | Підрахунок кількості проходжень |
 
 Під час збереження PostgreSQL автоматично генерує ідентифікатор проходження та дату його створення.
 
-Подальша реалізація передбачає отримання проходжень, підрахунок результатів та інтеграційне тестування.
+Проходження повертаються у порядку від найновішого до найстарішого.
 
 ### AnswerRepository
 
-![Status](https://img.shields.io/badge/Status-Planned-lightgrey?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
 
-Репозиторій призначатиметься для збереження та отримання відповідей респондентів.
+| Метод | Призначення |
+|---|---|
+| save() | Збереження відповіді респондента |
+| findByResponseId() | Отримання відповідей конкретного проходження |
+| findByQuestionId() | Отримання відповідей на запитання |
+| countByOptionId() | Підрахунок записів для вибраного варіанта |
+
+Підтримується збереження текстових відповідей та вибраних варіантів. Для множинного вибору кожен варіант зберігається окремим записом. Значення NULL обробляються засобами JDBC.
+
+### SubmissionRepository
+
+![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
+
+| Метод | Призначення |
+|---|---|
+| saveSubmission() | Транзакційне збереження проходження та всіх відповідей |
+
+Проходження та відповіді зберігаються в межах однієї транзакції. Для запису відповідей використовується пакетне виконання SQL-запитів (`addBatch()` та `executeBatch()`).
+
+```mermaid
+flowchart TD
+    A[Початок транзакції] --> B[Збереження проходження]
+    B --> C[Пакетне збереження відповідей]
+    C --> D{Успішне виконання?}
+    D -->|Так| E[COMMIT]
+    D -->|Ні| F[ROLLBACK]
+    B -->|Помилка| F
+    E --> G[Повернення Response]
+    F --> H[Передача винятку]
+```
+
+У разі помилки зміни транзакції скасовуються. Перевірка статусу публікації, обов'язкових запитань, належності варіантів та повторного вибору буде реалізована у сервісному шарі.
 
 ### Особливості реалізації
 
@@ -345,8 +385,8 @@ erDiagram
 
 <div align="center">
 
-![Tests](https://img.shields.io/badge/Total_Tests-31-blue?style=for-the-badge)
-![Passed](https://img.shields.io/badge/Passed-31-brightgreen?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Total_Tests-60-blue?style=for-the-badge)
+![Passed](https://img.shields.io/badge/Passed-60-brightgreen?style=for-the-badge)
 ![Failed](https://img.shields.io/badge/Failed-0-success?style=for-the-badge)
 ![Success](https://img.shields.io/badge/Success_Rate-100%25-brightgreen?style=for-the-badge)
 
@@ -360,7 +400,10 @@ erDiagram
 | SurveyRepositoryTest | 9/9 | ✅ Passed |
 | QuestionRepositoryTest | 10/10 | ✅ Passed |
 | QuestionOptionRepositoryTest | 10/10 | ✅ Passed |
-| **Всього** | **31/31** | **✅ Passed** |
+| ResponseRepositoryTest | 10/10 | ✅ Passed |
+| AnswerRepositoryTest | 12/12 | ✅ Passed |
+| SubmissionRepositoryTest | 7/7 | ✅ Passed |
+| **Всього** | **60/60** | **✅ Passed** |
 
 ### Покриття репозиторіїв інтеграційними тестами
 
@@ -371,6 +414,9 @@ pie showData
     "SurveyRepository" : 9
     "QuestionRepository" : 10
     "QuestionOptionRepository" : 10
+    "ResponseRepository" : 10
+    "AnswerRepository" : 12
+    "SubmissionRepository" : 7
 ```
 
 ### Що перевіряється
@@ -387,7 +433,13 @@ pie showData
 - Обробка пошуку неіснуючих записів.
 - Перевірка належності записів.
 - Обмеження унікальності позицій.
-- Каскадне видалення варіантів відповідей.
+- Каскадне видалення варіантів відповідей, проходжень та відповідей.
+- Збереження та підрахунок проходжень.
+- Збереження відповідей усіх трьох типів.
+- Підрахунок вибраних варіантів.
+- Обмеження допустимих комбінацій тексту та варіанта відповіді.
+- Атомарне збереження проходження та відповідей.
+- Відкат транзакції при помилці та збереження попередніх успішних проходжень.
 
 Тестові записи створюються під час виконання тестів та видаляються після завершення перевірки.
 
@@ -403,7 +455,7 @@ mvn test
 
 На поточному етапі інтеграційні тести використовують локальну базу даних розробки. Надалі передбачається налаштування окремої тестової бази даних.
 
-Тестування ResponseRepository та AnswerRepository буде реалізовано на наступних етапах.
+Інтеграційні тести охоплюють усі сім класів репозиторіїв. Тестування бізнес-логіки та HTTP API заплановано на наступні етапи.
 
 ## 🔐 Безпека
 
@@ -413,8 +465,9 @@ mvn test
 - Збереження пароля бази даних у змінній середовища.
 - Обмеження цілісності даних на рівні PostgreSQL.
 - Перевірка ідентифікатора власника під час операцій з опитуваннями.
-- Перевірка належності запитань та варіантів відповідей.
+- Перевірка належності запитань та варіантів під час їх редагування та видалення.
 - Автоматичне закриття підключень до бази даних.
+- Транзакційне збереження проходжень та відповідей.
 
 ### Заплановано
 
@@ -423,7 +476,6 @@ mvn test
 - Валідація вхідних даних.
 - Перевірка прав доступу на рівні сервісного шару.
 - Перевірка коректності відповідей респондентів.
-- Транзакційне збереження проходжень та відповідей.
 - Централізована обробка помилок.
 
 ## 📌 Етапи розробки
@@ -457,11 +509,12 @@ mvn test
 - [x] Інтеграційні тести QuestionRepository
 - [x] Реалізація QuestionOptionRepository
 - [x] Інтеграційні тести QuestionOptionRepository
-- [x] Базове збереження проходжень у ResponseRepository
-- [ ] Завершення ResponseRepository
-- [ ] Інтеграційні тести ResponseRepository
-- [ ] Реалізація AnswerRepository
-- [ ] Інтеграційні тести AnswerRepository
+- [x] Реалізація ResponseRepository
+- [x] Інтеграційні тести ResponseRepository
+- [x] Реалізація AnswerRepository
+- [x] Інтеграційні тести AnswerRepository
+- [x] Реалізація SubmissionRepository та транзакцій
+- [x] Інтеграційні тести транзакцій
 
 ### Етап 4. Backend — Service Layer та API
 
@@ -475,7 +528,7 @@ mvn test
 - [ ] Сервіс керування опитуваннями
 - [ ] Сервіс керування запитаннями
 - [ ] Сервіс проходження опитувань
-- [ ] Транзакційне збереження відповідей
+- [ ] Інтеграція транзакційного збереження із сервісом проходження
 - [ ] Сервіс статистики
 - [ ] Експорт результатів у CSV
 - [ ] Реалізація HTTP API
@@ -587,11 +640,11 @@ http://localhost:8080
 
 На поточному етапі створено основу вебзастосунку, налаштовано HTTP-сервер, реалізовано структуру бази даних та основні операції доступу до даних.
 
-Чотири репозиторії реалізовано та перевірено інтеграційними тестами. Розпочато реалізацію ResponseRepository.
+Реалізовано шість репозиторіїв сутностей та окремий SubmissionRepository для транзакційного збереження проходжень. Основні операції доступу до даних завершено.
 
-Усі 31 інтеграційний тест успішно пройдено.
+Усі 60 інтеграційних тестів успішно пройдено за результатами запусків окремих тестових класів.
 
-Наступним етапом є завершення шару Repository, реалізація сервісного шару, авторизації та основного HTTP API.
+Наступним етапом є реалізація сервісного шару, реєстрації, авторизації та основного HTTP API.
 
 ## 👨‍💻 Автор
 
