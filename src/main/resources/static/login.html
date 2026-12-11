@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вхід | SurveyHub</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="/" class="logo">SurveyHub</a>
+</header>
+
+<main class="auth-container">
+  <section class="auth-card">
+
+    <div class="auth-badge">SURVEYHUB</div>
+
+    <h1>З поверненням!</h1>
+
+    <p class="auth-description">
+      Увійдіть до свого облікового запису,
+      щоб керувати опитуваннями та переглядати результати.
+    </p>
+
+    <form id="loginForm" class="auth-form" method="post">
+
+      <div class="form-group">
+        <label for="email">Електронна пошта</label>
+        <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="name@example.com"
+                maxlength="255"
+                autocomplete="email"
+                required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Пароль</label>
+        <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Введіть пароль"
+                maxlength="128"
+                autocomplete="current-password"
+                required
+        >
+      </div>
+
+      <div id="formMessage"
+           class="form-message"
+           role="status"
+           aria-live="polite"
+           hidden>
+      </div>
+
+      <button type="submit"
+              id="loginButton"
+              class="auth-button"
+              disabled>
+        Увійти
+      </button>
+
+    </form>
+
+    <p class="auth-footer">
+      Ще не маєте облікового запису?
+      <a href="/static/register.html">
+        Зареєструватися
+      </a>
+    </p>
+
+  </section>
+</main>
+
+<footer class="footer">
+  <p>© 2026 SurveyHub</p>
+</footer>
+
+</body>
+</html>
