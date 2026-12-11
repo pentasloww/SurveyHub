@@ -1,8 +1,10 @@
 package com.surveyhub.service;
 
 import com.surveyhub.dto.CreateSurveyRequest;
+import com.surveyhub.dto.UpdateSurveyRequest;
 import com.surveyhub.dto.SurveyResponse;
 import com.surveyhub.exception.ValidationException;
+import com.surveyhub.exception.SurveyNotFoundException;
 import com.surveyhub.model.Survey;
 import com.surveyhub.repository.ResponseRepository;
 import com.surveyhub.repository.SurveyRepository;
@@ -39,19 +41,14 @@ public class SurveyService {
             CreateSurveyRequest request) throws SQLException {
 
         validateUserId(userId);
-
         SurveyValidator.validateCreation(request);
 
         Survey survey = new Survey();
 
         survey.setUserId(userId);
         survey.setTitle(request.getTitle().trim());
-
-        String description = request.getDescription();
-
-        survey.setDescription(
-                description == null ? null : description.trim()
-        );
+        survey.setDescription(normalizeDescription(
+                request.getDescription()));
 
         survey.setShareToken(generateShareToken());
         survey.setPublished(false);
@@ -75,17 +72,101 @@ public class SurveyService {
 
             long responseCount =
                     responseRepository.countBySurveyId(
-                            survey.getId()
-                    );
+                            survey.getId());
 
             result.add(
                     SurveyResponse.fromSurvey(
-                            survey, responseCount
-                    )
-            );
+                            survey, responseCount));
         }
 
         return result;
+    }
+
+    public SurveyResponse getSurvey(
+            Long userId,
+            Long surveyId) throws SQLException {
+
+        Survey survey = findOwnedSurvey(userId, surveyId);
+
+        long responseCount =
+                responseRepository.countBySurveyId(surveyId);
+
+        return SurveyResponse.fromSurvey(
+                survey, responseCount);
+    }
+
+    public SurveyResponse updateSurvey(
+            Long userId,
+            Long surveyId,
+            UpdateSurveyRequest request) throws SQLException {
+
+        Survey survey = findOwnedSurvey(userId, surveyId);
+
+        if (request == null) {
+            throw new ValidationException(
+                    "Survey data is required");
+        }
+
+        SurveyValidator.validateTitle(request.getTitle());
+        SurveyValidator.validateDescription(
+                request.getDescription());
+
+        survey.setTitle(request.getTitle().trim());
+        survey.setDescription(normalizeDescription(
+                request.getDescription()));
+
+        boolean updated = surveyRepository.update(survey);
+
+        if (!updated) {
+            throw new SurveyNotFoundException(
+                    "Survey not found");
+        }
+
+        long responseCount =
+                responseRepository.countBySurveyId(surveyId);
+
+        return SurveyResponse.fromSurvey(
+                survey, responseCount);
+    }
+
+    public void deleteSurvey(
+            Long userId,
+            Long surveyId) throws SQLException {
+
+        findOwnedSurvey(userId, surveyId);
+
+        boolean deleted =
+                surveyRepository.delete(surveyId, userId);
+
+        if (!deleted) {
+            throw new SurveyNotFoundException(
+                    "Survey not found");
+        }
+    }
+
+    private Survey findOwnedSurvey(
+            Long userId,
+            Long surveyId) throws SQLException {
+
+        validateUserId(userId);
+
+        if (surveyId == null || surveyId <= 0) {
+            throw new ValidationException(
+                    "Invalid survey ID");
+        }
+
+        return surveyRepository.findById(surveyId)
+                .filter(survey ->
+                        userId.equals(survey.getUserId()))
+                .orElseThrow(() ->
+                        new SurveyNotFoundException(
+                                "Survey not found"));
+    }
+
+    private String normalizeDescription(String description) {
+        return description == null
+                ? null
+                : description.trim();
     }
 
     private void validateUserId(Long userId) {
