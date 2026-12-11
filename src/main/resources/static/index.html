@@ -3,28 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SurveyHub</title>
+    <title>SurveyHub — Система онлайн-опитувань</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
-<header>
-    <h1>SurveyHub</h1>
-    <p>Система онлайн-опитувань</p>
+<header class="home-header">
+    <div class="header-inner">
+
+        <a href="/" class="logo">SurveyHub<span>.</span></a>
+
+        <nav id="guestNavigation" class="home-navigation">
+            <a href="/static/login.html" class="nav-link">
+                Увійти
+            </a>
+
+            <a href="/static/register.html" class="nav-button">
+                Зареєструватися
+            </a>
+        </nav>
+
+        <nav id="userNavigation" class="home-navigation" hidden>
+            <span id="currentUsername" class="current-username"></span>
+
+            <button id="logoutButton" class="nav-button">
+                Вийти
+            </button>
+        </nav>
+
+    </div>
 </header>
 
-<main>
-    <h2>Створюйте опитування легко</h2>
+<main class="home-main">
 
-    <p>
-        Створюйте власні опитування, діліться посиланнями
-        та переглядайте результати відповідей.
-    </p>
+    <section class="hero">
+
+        <div class="hero-badge">
+            ПРОСТО. ЗРУЧНО. ЕФЕКТИВНО.
+        </div>
+
+        <h1>
+            Створюйте опитування.<br>
+            <span>Отримуйте відповіді.</span>
+        </h1>
+
+        <p class="hero-description">
+            SurveyHub — платформа для створення онлайн-опитувань,
+            збору відповідей та аналізу результатів.
+            Усе необхідне в одному місці.
+        </p>
+
+        <div id="guestActions" class="hero-actions">
+            <a href="/static/register.html" class="primary-button">
+                Почати безкоштовно →
+            </a>
+
+            <a href="/static/login.html" class="secondary-button">
+                Увійти до акаунта
+            </a>
+        </div>
+
+        <div id="userActions" class="hero-actions" hidden>
+            <p id="welcomeMessage"></p>
+        </div>
+
+        <div class="hero-note">
+            Простий інтерфейс · Анонімні відповіді · Зручне керування
+        </div>
+
+    </section>
+
+    <section class="features">
+
+        <div class="section-heading">
+            <span class="section-label">МОЖЛИВОСТІ</span>
+
+            <h2>Усе, що потрібно для опитувань</h2>
+
+            <p>
+                Від створення запитань до аналізу відповідей.
+            </p>
+        </div>
+
+        <div class="features-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon">📝</div>
+
+                <h3>Створення опитувань</h3>
+
+                <p>
+                    Створюйте власні опитування та додавайте
+                    запитання різних типів.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🔗</div>
+
+                <h3>Зручне поширення</h3>
+
+                <p>
+                    Діліться унікальним посиланням
+                    на опитування з іншими користувачами.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📊</div>
+
+                <h3>Аналіз результатів</h3>
+
+                <p>
+                    Переглядайте отримані відповіді
+                    та аналізуйте статистику опитувань.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">🔒</div>
+
+                <h3>Захист облікового запису</h3>
+
+                <p>
+                    Хешування паролів та керування
+                    користувацькими сесіями.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">👥</div>
+
+                <h3>Анонімні відповіді</h3>
+
+                <p>
+                    Участь в опитуваннях без необхідності
+                    створювати обліковий запис.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">📁</div>
+
+                <h3>Експорт результатів</h3>
+
+                <p>
+                    Збереження результатів у форматі CSV
+                    для подальшого опрацювання.
+                </p>
+            </article>
+
+        </div>
+
+        <p class="development-note">
+            SurveyHub перебуває в активній розробці.
+            Можливості роботи з опитуваннями поступово додаються.
+        </p>
+
+    </section>
+
+    <section class="how-it-works">
+
+        <div class="section-heading">
+            <span class="section-label">ЯК ЦЕ ПРАЦЮЄ</span>
+            <h2>Три прості кроки</h2>
+        </div>
+
+        <div class="steps-grid">
+
+            <article class="step-card">
+                <div class="step-number">01</div>
+                <h3>Створіть опитування</h3>
+                <p>Додайте назву, опис та запитання.</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-number">02</div>
+                <h3>Поділіться посиланням</h3>
+                <p>Запросіть інших користувачів до участі.</p>
+            </article>
+
+            <article class="step-card">
+                <div class="step-number">03</div>
+                <h3>Отримайте результати</h3>
+                <p>Переглядайте та аналізуйте відповіді.</p>
+            </article>
+
+        </div>
+
+    </section>
+
 </main>
 
-<footer>
-    <p>SurveyHub &copy; 2026</p>
+<footer class="home-footer">
+    <div class="footer-inner">
+
+        <div>
+            <strong>SurveyHub</strong>
+            <p>Система онлайн-опитувань</p>
+        </div>
+
+        <p>© 2026 SurveyHub</p>
+
+    </div>
 </footer>
+
+<script>
+    const guestNavigation = document.getElementById("guestNavigation");
+    const userNavigation = document.getElementById("userNavigation");
+    const guestActions = document.getElementById("guestActions");
+    const userActions = document.getElementById("userActions");
+    const currentUsername = document.getElementById("currentUsername");
+    const welcomeMessage = document.getElementById("welcomeMessage");
+    const logoutButton = document.getElementById("logoutButton");
+
+    async function checkAuthentication() {
+        try {
+            const response = await fetch("/api/auth/me", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const user = await response.json();
+
+            currentUsername.textContent = user.username;
+
+            welcomeMessage.textContent =
+                "Вітаємо, " + user.username + "!";
+
+            guestNavigation.hidden = true;
+            guestActions.hidden = true;
+
+            userNavigation.hidden = false;
+            userActions.hidden = false;
+
+        } catch (error) {
+            console.error("Authentication check failed:", error);
+        }
+    }
+
+    logoutButton.addEventListener("click", async function () {
+        logoutButton.disabled = true;
+
+        try {
+            const response = await fetch("/api/auth/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (response.ok) {
+                window.location.href = "/";
+            } else {
+                alert("Не вдалося завершити сеанс.");
+            }
+
+        } catch (error) {
+            alert("Помилка з'єднання із сервером.");
+
+        } finally {
+            logoutButton.disabled = false;
+        }
+    });
+
+    checkAuthentication();
+</script>
 
 </body>
 </html>
