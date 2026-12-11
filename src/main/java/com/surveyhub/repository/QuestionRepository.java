@@ -129,6 +129,26 @@ public class QuestionRepository {
         }
     }
 
+    public boolean delete(Long questionId, Long surveyId)
+            throws SQLException {
+
+        String sql = """
+                DELETE FROM questions
+                WHERE id = ? AND survey_id = ?
+                """;
+
+        try (Connection connection =
+                     DatabaseConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, questionId);
+            statement.setLong(2, surveyId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private Question mapQuestion(ResultSet resultSet)
             throws SQLException {
 
