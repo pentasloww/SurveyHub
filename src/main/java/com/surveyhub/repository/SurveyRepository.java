@@ -137,6 +137,27 @@ public class SurveyRepository {
         }
     }
 
+    public boolean updatePublishedStatus(
+            Long surveyId, Long userId, boolean published
+    ) throws SQLException {
+
+        String sql = """
+                UPDATE surveys
+                SET published = ?
+                WHERE id = ? AND user_id = ?
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setBoolean(1, published);
+            statement.setLong(2, surveyId);
+            statement.setLong(3, userId);
+
+            return statement.executeUpdate() > 0;
+        }
+    }
+
     private Survey mapSurvey(ResultSet resultSet) throws SQLException {
         Survey survey = new Survey();
 
