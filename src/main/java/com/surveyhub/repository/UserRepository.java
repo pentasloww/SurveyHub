@@ -53,18 +53,7 @@ public class UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    User user = new User();
-
-                    user.setId(resultSet.getLong("id"));
-                    user.setUsername(resultSet.getString("username"));
-                    user.setEmail(resultSet.getString("email"));
-                    user.setPasswordHash(resultSet.getString("password_hash"));
-                    user.setCreatedAt(
-                            resultSet.getTimestamp("created_at")
-                                    .toLocalDateTime()
-                    );
-
-                    return Optional.of(user);
+                    return Optional.of(mapUser(resultSet));
                 }
             }
         }
@@ -86,18 +75,7 @@ public class UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    User user = new User();
-
-                    user.setId(resultSet.getLong("id"));
-                    user.setUsername(resultSet.getString("username"));
-                    user.setEmail(resultSet.getString("email"));
-                    user.setPasswordHash(resultSet.getString("password_hash"));
-                    user.setCreatedAt(
-                            resultSet.getTimestamp("created_at")
-                                    .toLocalDateTime()
-                    );
-
-                    return Optional.of(user);
+                    return Optional.of(mapUser(resultSet));
                 }
             }
         }
@@ -119,22 +97,26 @@ public class UserRepository {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    User user = new User();
-
-                    user.setId(resultSet.getLong("id"));
-                    user.setUsername(resultSet.getString("username"));
-                    user.setEmail(resultSet.getString("email"));
-                    user.setPasswordHash(resultSet.getString("password_hash"));
-                    user.setCreatedAt(
-                            resultSet.getTimestamp("created_at")
-                                    .toLocalDateTime()
-                    );
-
-                    return Optional.of(user);
+                    return Optional.of(mapUser(resultSet));
                 }
             }
         }
 
         return Optional.empty();
+    }
+
+    private User mapUser(ResultSet resultSet) throws SQLException {
+        User user = new User();
+
+        user.setId(resultSet.getLong("id"));
+        user.setUsername(resultSet.getString("username"));
+        user.setEmail(resultSet.getString("email"));
+        user.setPasswordHash(resultSet.getString("password_hash"));
+        user.setCreatedAt(
+                resultSet.getTimestamp("created_at")
+                        .toLocalDateTime()
+        );
+
+        return user;
     }
 }
