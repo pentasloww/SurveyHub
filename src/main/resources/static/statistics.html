@@ -336,10 +336,19 @@
 
             </div>
 
-            <button id="refreshButton"
-                    class="button">
-                Оновити статистику
-            </button>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+                <button id="exportButton"
+                        class="button secondary">
+                    Експорт у CSV
+                </button>
+
+                <button id="refreshButton"
+                        class="button">
+                    Оновити статистику
+                </button>
+
+            </div>
 
         </div>
 
@@ -739,6 +748,13 @@
         "click",
         loadStatistics
     );
+
+    $("exportButton").addEventListener("click", () => {
+
+        window.location.href =
+            `/api/statistics/${surveyId}/export`;
+
+    });
 
     loadStatistics();
 </script>
