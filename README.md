@@ -1,22 +1,26 @@
-
-# 📊 SurveyHub
-
 <div align="center">
 
-### Система онлайн-опитувань
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=230&section=header&text=SurveyHub&fontSize=75&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Create.%20Share.%20Analyze.&descAlignY=62&descSize=20"/>
 
-**Створюй опитування. Збирай відповіді. Аналізуй результати.**
+### Платформа для створення та аналізу онлайн-опитувань
 
-![Java](https://img.shields.io/badge/Java-21-orange?style=for-the-badge&logo=openjdk)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue?style=for-the-badge&logo=postgresql)
-![Maven](https://img.shields.io/badge/Maven-Build-red?style=for-the-badge&logo=apachemaven)
-![Tests](https://img.shields.io/badge/Tests-129%2F129_Passed-brightgreen?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=for-the-badge)
+*Від запитання до результату — в одному застосунку.*
 
-![Security](https://img.shields.io/badge/Security-PBKDF2-blueviolet?style=flat-square)
-![Architecture](https://img.shields.io/badge/Architecture-Layered-blue?style=flat-square)
-![Framework](https://img.shields.io/badge/Framework-Pure_Java-orange?style=flat-square)
-![API](https://img.shields.io/badge/Auth_API-Ready-brightgreen?style=flat-square)
+![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+
+![Tests](https://img.shields.io/badge/Tests-222%2F222-22C55E?style=flat-square)
+![Architecture](https://img.shields.io/badge/Architecture-Layered-6366F1?style=flat-square)
+![Framework](https://img.shields.io/badge/Backend-Pure_Java-8B5CF6?style=flat-square)
+![Status](https://img.shields.io/badge/Core_Features-Completed-22C55E?style=flat-square)
+
+[Про проєкт](#-про-проєкт) •
+[Можливості](#-функціональні-можливості) •
+[Архітектура](#-архітектура) •
+[API](#-http-api) •
+[Тестування](#-тестування) •
+[Запуск](#-локальний-запуск)
 
 </div>
 
@@ -24,206 +28,243 @@
 
 ## 📖 Про проєкт
 
-**SurveyHub** — вебзастосунок для створення, проведення та аналізу онлайн-опитувань.
+**SurveyHub** — вебзастосунок, призначений для створення, проведення та аналізу онлайн-опитувань.
 
-Система призначена для створення власних опитувань, додавання запитань різних типів, поширення унікальних посилань серед респондентів та аналізу отриманих відповідей.
+Платформа дозволяє користувачам самостійно створювати опитування, налаштовувати запитання, поширювати посилання серед респондентів, переглядати статистику та експортувати результати для подальшого аналізу.
 
-Проєкт розробляється в межах навчального курсу **Java Professional** без використання Spring Framework.
+Респондентам не потрібно створювати обліковий запис. Для проходження опитування достатньо отримати унікальне посилання.
 
-Основна мета — практичне застосування Java, JDBC, SQL, HTTP, багатошарової архітектури, принципів безпеки та автоматизованого тестування.
+Проєкт розроблено в межах навчального курсу **Java Professional**.
 
----
+> Особливістю SurveyHub є реалізація серверної частини на чистій Java без використання Spring Framework. Це дозволило самостійно реалізувати обробку HTTP-запитів, бізнес-логіку, автентифікацію, керування сесіями та взаємодію з базою даних.
 
-## 🚀 Функціональні можливості
+### Проєкт у цифрах
 
-| Можливість | Статус |
-|---|---|
-| Власний HTTP-сервер | ✅ Реалізовано |
-| Підключення PostgreSQL | ✅ Реалізовано |
-| Головна сторінка | ✅ Реалізовано |
-| Моделі предметної області | ✅ Реалізовано |
-| Репозиторії та CRUD-операції | ✅ Реалізовано |
-| Транзакційне збереження відповідей | ✅ Реалізовано |
-| Безпечне хешування паролів | ✅ Реалізовано |
-| Валідація облікових даних | ✅ Реалізовано |
-| Реєстрація користувачів через API | ✅ Реалізовано |
-| Вхід в обліковий запис через API | ✅ Реалізовано |
-| Керування користувацькими сесіями | ✅ Реалізовано |
-| Завершення користувацької сесії | ✅ Реалізовано |
-| Отримання поточного користувача | ✅ Реалізовано |
-| Автоматизоване тестування Authentication API | ✅ Реалізовано |
-| Інтерфейс реєстрації та входу | 📋 Заплановано |
-| Особистий кабінет | 📋 Заплановано |
-| Конструктор опитувань | 📋 Заплановано |
-| Публікація за унікальним посиланням | 📋 Заплановано |
-| Анонімне проходження опитувань | 📋 Заплановано |
-| Статистика та аналіз результатів | 📋 Заплановано |
-| Експорт результатів у CSV | 📋 Заплановано |
+<div align="center">
+
+| Автоматизовані тести | Таблиці БД | Типи запитань | Основні ролі |
+|:---:|:---:|:---:|:---:|
+| **222** | **6** | **3** | **2** |
+| Успішно пройдено | PostgreSQL | Гнучкий конструктор | Автор і респондент |
+
+</div>
 
 ---
 
-## 🛠 Технології
+## ✨ Функціональні можливості
 
-### Backend
+<table>
+<tr>
+<td width="50%" valign="top">
 
-![Java](https://img.shields.io/badge/Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![JDBC](https://img.shields.io/badge/JDBC-007396?style=flat-square)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
-![Gson](https://img.shields.io/badge/Gson-4285F4?style=flat-square)
+### 👤 Обліковий запис
 
-- Java 21
-- Java HttpServer
-- JDBC
-- Gson
-- Maven
-- Java Cryptography Architecture
+- Реєстрація користувачів
+- Вхід за електронною поштою
+- Особистий кабінет
+- Керування сесіями
+- Безпечне збереження паролів
+- Вихід з облікового запису
 
-### Frontend
+</td>
+<td width="50%" valign="top">
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+### 📝 Конструктор опитувань
 
-- HTML5
-- CSS3
-- JavaScript (заплановано)
+- Створення опитувань
+- Редагування назви та опису
+- Додавання запитань
+- Налаштування варіантів відповідей
+- Обов'язкові та необов'язкові запитання
+- Видалення опитувань
 
-### Database
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+### 🔗 Публікація
 
-- PostgreSQL 18
-- SQL
+- Генерація унікального посилання
+- Публікація опитування
+- Зняття з публікації
+- Копіювання посилання
+- Анонімне проходження
+- Перевірка коректності відповідей
 
-### Testing
+</td>
+<td width="50%" valign="top">
 
-![JUnit](https://img.shields.io/badge/JUnit_5-25A162?style=flat-square&logo=junit5&logoColor=white)
-![Mockito](https://img.shields.io/badge/Mockito-78A641?style=flat-square)
+### 📊 Аналітика
 
-- JUnit 5
-- Mockito
-- Unit Testing
-- Integration Testing
-- HTTP API Testing
+- Підрахунок проходжень
+- Статистика за запитаннями
+- Розрахунок відсотків голосування
+- Візуалізація результатів
+- Перегляд текстових відповідей
+- Експорт статистики у CSV
 
-### Development tools
+</td>
+</tr>
+</table>
 
-![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ_IDEA-000000?style=flat-square&logo=intellijidea&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
+### Підтримувані типи запитань
 
-- IntelliJ IDEA
-- Git та GitHub
-- pgAdmin 4
+| Тип | Формат | Приклад |
+|---|---|---|
+| `SINGLE_CHOICE` | Один варіант | Яка ваша улюблена мова програмування? |
+| `MULTIPLE_CHOICE` | Декілька варіантів | Які технології ви використовуєте? |
+| `TEXT` | Довільний текст | Що б ви запропонували покращити? |
 
 ---
 
-## 🏗 Архітектура застосунку
+## 🔄 Сценарій використання
 
-SurveyHub використовує багатошарову архітектуру з розділенням обробки HTTP-запитів, бізнес-логіки та доступу до даних.
+```mermaid
+flowchart LR
+    A["👤 Реєстрація"] --> B["📝 Створення"]
+    B --> C["❓ Запитання"]
+    C --> D["🔗 Публікація"]
+    D --> E["📥 Відповіді"]
+    E --> F["📊 Статистика"]
+    F --> G["📄 CSV"]
+
+    classDef primary fill:#6366f1,stroke:#4338ca,color:#fff
+    classDef secondary fill:#8b5cf6,stroke:#7c3aed,color:#fff
+    classDef result fill:#16a34a,stroke:#15803d,color:#fff
+
+    class A,B,C primary
+    class D,E secondary
+    class F,G result
+```
+
+Автор опитування керує його вмістом через особистий кабінет. Після публікації респонденти можуть заповнювати форму за посиланням, а отримані відповіді стають доступними для аналізу власнику опитування.
+
+---
+
+## 🛠 Технологічний стек
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=java,maven,postgres,html,css,js,idea,git,github&perline=9"/>
+
+</div>
+
+| Напрям | Технології | Призначення |
+|---|---|---|
+| Backend | Java 21, HttpServer | Серверна частина та HTTP API |
+| Database | PostgreSQL 18, SQL, JDBC | Збереження та обробка даних |
+| Frontend | HTML5, CSS3, JavaScript | Інтерфейс користувача |
+| Serialization | Gson | Обробка JSON |
+| Security | JCA, PBKDF2, SecureRandom | Захист облікових даних |
+| Testing | JUnit 5, Mockito | Автоматизоване тестування |
+| Build | Apache Maven | Збірка та керування залежностями |
+| Development | IntelliJ IDEA, pgAdmin 4 | Розробка та робота з БД |
+| Version Control | Git, GitHub | Контроль версій |
+
+### Чому Pure Java?
+
+Відмова від використання готового backend-фреймворку дозволила детальніше розібратися з принципами роботи вебзастосунків:
+
+- Обробкою HTTP-запитів та маршрутизацією.
+- Передачею даних між клієнтом і сервером.
+- Організацією багатошарової архітектури.
+- Роботою з JDBC та SQL-транзакціями.
+- Реалізацією автентифікації та користувацьких сесій.
+- Обробкою винятків та тестуванням компонентів.
+
+---
+
+## 🏗 Архітектура
+
+SurveyHub побудовано за принципами багатошарової архітектури. Кожен шар має окрему відповідальність, що спрощує підтримку, тестування та подальше розширення застосунку.
 
 ```mermaid
 flowchart TD
-    A[Web Browser] --> B[Java HTTP Server]
-    B --> C[Controller Layer]
-    C --> D[Service Layer]
-    D --> E[Repository Layer]
-    E --> F[(PostgreSQL)]
-    C --> G[DTO]
-    D --> H[Domain Models]
-    D --> I[Validation]
-    D --> J[Security Utilities]
-    C --> K[SessionService]
-    K --> L[(Session Storage)]
+    A["Web Browser<br/>HTML · CSS · JavaScript"]
+    B["Java HTTP Server"]
+    C["Controller Layer"]
+    D["Service Layer"]
+    E["Repository Layer"]
+    F[("PostgreSQL")]
+
+    G["DTO"]
+    H["Domain Models"]
+    I["Validation"]
+    J["Security & Sessions"]
+
+    A <-->|HTTP / JSON| B
+    B <--> C
+    C <--> D
+    D <--> E
+    E <-->|JDBC / SQL| F
+
+    C --- G
+    D --- H
+    D --- I
+    C --- J
+
+    classDef frontend fill:#8b5cf6,stroke:#7c3aed,color:#fff
+    classDef backend fill:#6366f1,stroke:#4338ca,color:#fff
+    classDef database fill:#2563eb,stroke:#1d4ed8,color:#fff
+    classDef support fill:#475569,stroke:#334155,color:#fff
+
+    class A frontend
+    class B,C,D,E backend
+    class F database
+    class G,H,I,J support
 ```
 
-| Компонент | Призначення |
+### Розподіл відповідальності
+
+| Шар | Відповідальність |
 |---|---|
-| Controller | Обробка HTTP-запитів та формування відповідей |
-| Service | Бізнес-логіка застосунку |
-| Repository | Взаємодія з PostgreSQL через JDBC |
-| Model | Представлення сутностей системи |
-| DTO | Передача даних між компонентами |
-| Config | Налаштування сервера та бази даних |
-| Util | Допоміжні методи, валідація та хешування |
-| Exception | Представлення помилок застосунку |
+| `controller` | Маршрутизація, HTTP-запити, JSON та статуси відповідей |
+| `service` | Бізнес-логіка, перевірка доступу, керування опитуваннями |
+| `repository` | SQL-запити, CRUD-операції та транзакції |
+| `model` | Сутності предметної області |
+| `dto` | Передача даних між компонентами |
+| `config` | Налаштування HTTP-сервера та PostgreSQL |
+| `util` | Валідація, хешування та допоміжні HTTP-методи |
+| `exception` | Власні винятки застосунку |
 
-Поточна реалізація включає повноцінний шар доступу до даних та сервісні компоненти автентифікації. Сервіси керування опитуваннями будуть додані на наступних етапах.
-
----
-
-## 📁 Структура проєкту
+### Структура проєкту
 
 ```text
 SurveyHub/
+│
 ├── src/
 │   ├── main/
 │   │   ├── java/com/surveyhub/
 │   │   │   ├── config/
-│   │   │   │   ├── DatabaseConfig.java
-│   │   │   │   ├── DatabaseConnection.java
-│   │   │   │   └── ServerConfig.java
 │   │   │   ├── controller/
-│   │   │   │   ├── AuthController.java
-│   │   │   │   ├── HealthController.java
-│   │   │   │   ├── HomeController.java
-│   │   │   │   └── StaticFileController.java
 │   │   │   ├── dto/
-│   │   │   │   ├── RegisterRequest.java
-│   │   │   │   ├── LoginRequest.java
-│   │   │   │   └── UserResponse.java
 │   │   │   ├── exception/
-│   │   │   │   ├── ValidationException.java
-│   │   │   │   ├── DuplicateUserException.java
-│   │   │   │   └── AuthenticationException.java
 │   │   │   ├── model/
-│   │   │   │   ├── User.java
-│   │   │   │   ├── Survey.java
-│   │   │   │   ├── Question.java
-│   │   │   │   ├── QuestionType.java
-│   │   │   │   ├── QuestionOption.java
-│   │   │   │   ├── Response.java
-│   │   │   │   ├── Answer.java
-│   │   │   │   └── Session.java
 │   │   │   ├── repository/
-│   │   │   │   ├── UserRepository.java
-│   │   │   │   ├── SurveyRepository.java
-│   │   │   │   ├── QuestionRepository.java
-│   │   │   │   ├── QuestionOptionRepository.java
-│   │   │   │   ├── ResponseRepository.java
-│   │   │   │   ├── AnswerRepository.java
-│   │   │   │   └── SubmissionRepository.java
 │   │   │   ├── service/
-│   │   │   │   ├── AuthService.java
-│   │   │   │   └── SessionService.java
 │   │   │   ├── util/
-│   │   │   │   ├── HttpUtils.java
-│   │   │   │   ├── PasswordUtils.java
-│   │   │   │   └── AuthValidator.java
 │   │   │   └── Main.java
+│   │   │
 │   │   └── resources/
 │   │       ├── db/
 │   │       │   └── schema.sql
 │   │       └── static/
 │   │           ├── index.html
+│   │           ├── register.html
+│   │           ├── login.html
+│   │           ├── dashboard.html
+│   │           ├── editor.html
+│   │           ├── statistics.html
 │   │           └── style.css
+│   │
 │   └── test/
 │       └── java/com/surveyhub/
 │           ├── controller/
-│           │   └── AuthControllerTest.java
 │           ├── repository/
-│           │   ├── UserRepositoryTest.java
-│           │   ├── SurveyRepositoryTest.java
-│           │   ├── QuestionRepositoryTest.java
-│           │   ├── QuestionOptionRepositoryTest.java
-│           │   ├── ResponseRepositoryTest.java
-│           │   ├── AnswerRepositoryTest.java
-│           │   └── SubmissionRepositoryTest.java
 │           ├── service/
-│           │   ├── AuthServiceTest.java
-│           │   └── SessionServiceTest.java
 │           └── util/
-│               └── PasswordUtilsTest.java
+│
 ├── pom.xml
 ├── README.md
 ├── SDLC.md
@@ -231,271 +272,357 @@ SurveyHub/
 └── .gitignore
 ```
 
+*Наведено основну структуру проєкту без переліку всіх допоміжних класів та ресурсів.*
+
+<details>
+<summary><b>Основні сервісні компоненти</b></summary>
+
+<br>
+
+| Компонент | Призначення |
+|---|---|
+| `AuthService` | Реєстрація та автентифікація |
+| `SessionService` | Керування користувацькими сесіями |
+| `SurveyService` | Створення, редагування та публікація опитувань |
+| `QuestionService` | Керування запитаннями |
+| `PublicSurveyService` | Публічний доступ та проходження опитувань |
+| `StatisticsService` | Отримання статистики |
+| `CsvExportService` | Формування CSV-файлів |
+
+</details>
+
+<details>
+<summary><b>Компоненти доступу до даних</b></summary>
+
+<br>
+
+| Репозиторій | Призначення |
+|---|---|
+| `UserRepository` | Облікові записи |
+| `SurveyRepository` | Опитування |
+| `QuestionRepository` | Запитання |
+| `QuestionOptionRepository` | Варіанти відповідей |
+| `ResponseRepository` | Проходження опитувань |
+| `AnswerRepository` | Відповіді респондентів |
+| `SubmissionRepository` | Транзакційне збереження відповідей |
+| `QuestionEditorRepository` | Транзакційне редагування запитань |
+| `StatisticsRepository` | Агрегація та аналіз даних |
+
+</details>
+
 ---
 
 ## 🗄 База даних
 
-Для збереження інформації використовується реляційна база даних PostgreSQL.
+Для збереження інформації використовується PostgreSQL. Структура бази даних складається із шести взаємопов'язаних таблиць.
 
-| Таблиця | Призначення |
-|---|---|
-| users | Облікові записи користувачів |
-| surveys | Створені опитування |
-| questions | Запитання опитувань |
-| question_options | Варіанти відповідей |
-| responses | Проходження опитувань |
-| answers | Відповіді респондентів |
-
-### ER Diagram
+### Entity Relationship Diagram
 
 ```mermaid
 erDiagram
     USERS ||--o{ SURVEYS : creates
     SURVEYS ||--o{ QUESTIONS : contains
-    QUESTIONS ||--o{ QUESTION_OPTIONS : has
+    QUESTIONS ||--o{ QUESTION_OPTIONS : provides
     SURVEYS ||--o{ RESPONSES : receives
-    RESPONSES ||--o{ ANSWERS : contains
+    RESPONSES ||--o{ ANSWERS : includes
     QUESTIONS ||--o{ ANSWERS : receives
     QUESTION_OPTIONS o|--o{ ANSWERS : selected
+
+    USERS {
+        bigint id PK
+        varchar username UK
+        varchar email UK
+        varchar password_hash
+        timestamp created_at
+    }
+
+    SURVEYS {
+        bigint id PK
+        bigint user_id FK
+        varchar title
+        text description
+        varchar share_token UK
+        boolean published
+        timestamp created_at
+    }
+
+    QUESTIONS {
+        bigint id PK
+        bigint survey_id FK
+        text question_text
+        varchar question_type
+        boolean required
+        integer position
+    }
+
+    QUESTION_OPTIONS {
+        bigint id PK
+        bigint question_id FK
+        text option_text
+        integer position
+    }
+
+    RESPONSES {
+        bigint id PK
+        bigint survey_id FK
+        timestamp submitted_at
+    }
+
+    ANSWERS {
+        bigint id PK
+        bigint response_id FK
+        bigint question_id FK
+        bigint option_id FK
+        text answer_text
+    }
 ```
 
-Особливості бази даних:
+### Принципи організації даних
 
-- Первинні та зовнішні ключі.
-- Обмеження унікальності.
-- Перевірки допустимих значень.
-- Каскадне видалення залежних записів.
-- Автоматична генерація ідентифікаторів.
-- Контроль цілісності даних.
-- Підтримка транзакцій.
+- Первинні та зовнішні ключі забезпечують зв'язки між сутностями.
+- Обмеження `UNIQUE` запобігають дублюванню облікових даних і токенів.
+- Обмеження `CHECK` контролюють допустимі значення.
+- Каскадне видалення забезпечує очищення залежних записів.
+- Позиції запитань і варіантів визначають порядок відображення.
+- Відповіді респондентів не прив'язуються до облікових записів.
 
-SQL-схема: [schema.sql](src/main/resources/db/schema.sql).
+Повна SQL-схема доступна у файлі [`schema.sql`](src/main/resources/db/schema.sql).
 
-### Типи запитань
+### Транзакційне збереження відповідей
 
-| Тип | Опис |
-|---|---|
-| `SINGLE_CHOICE` | Вибір одного варіанта відповіді |
-| `MULTIPLE_CHOICE` | Вибір декількох варіантів |
-| `TEXT` | Введення текстової відповіді |
-
-Типи запитань представлені через enum `QuestionType`.
-
-Запитання та варіанти відповідей мають визначені позиції. Для запитань також передбачено ознаку обов'язковості.
-
----
-
-## 📦 Repository Layer
-
-![Status](https://img.shields.io/badge/Status-Implemented-brightgreen?style=flat-square)
-![Tests](https://img.shields.io/badge/Integration_Tests-60%2F60-brightgreen?style=flat-square)
-
-| Репозиторій | Основні можливості |
-|---|---|
-| `UserRepository` | Збереження та пошук користувачів |
-| `SurveyRepository` | CRUD, пошук за токеном, зміна статусу публікації |
-| `QuestionRepository` | CRUD та отримання впорядкованих запитань |
-| `QuestionOptionRepository` | CRUD варіантів відповідей |
-| `ResponseRepository` | Збереження, пошук та підрахунок проходжень |
-| `AnswerRepository` | Збереження, пошук та підрахунок відповідей |
-| `SubmissionRepository` | Транзакційне збереження проходжень |
-
-Усі репозиторії використовують JDBC, параметризовані SQL-запити, `PreparedStatement` та `try-with-resources`.
-
-### Транзакційне збереження
-
-`SubmissionRepository` забезпечує атомарне збереження проходження опитування та всіх відповідей респондента.
+Проходження опитування та всі пов'язані відповіді зберігаються в межах однієї транзакції.
 
 ```mermaid
-flowchart LR
-    A[BEGIN] --> B[Save Response]
-    B --> C[Save Answers]
-    C --> D{Success?}
-    D -->|Yes| E[COMMIT]
-    D -->|No| F[ROLLBACK]
-    B -->|Error| F
+flowchart TD
+    A["Отримання відповідей"] --> B["Валідація"]
+    B --> C{"Дані коректні?"}
+    C -->|Ні| D["Відхилення запиту"]
+    C -->|Так| E["BEGIN TRANSACTION"]
+    E --> F["Збереження проходження"]
+    F --> G["Пакетне збереження відповідей"]
+    G --> H{"Операція успішна?"}
+    H -->|Так| I["COMMIT"]
+    H -->|Ні| J["ROLLBACK"]
+    F -->|Помилка| J
+
+    classDef success fill:#16a34a,stroke:#15803d,color:#fff
+    classDef error fill:#dc2626,stroke:#b91c1c,color:#fff
+
+    class I success
+    class D,J error
 ```
 
-Для збереження відповідей використовується пакетне виконання SQL-запитів через `addBatch()` та `executeBatch()`.
-
-Перевірка обов'язкових запитань, статусу публікації та належності варіантів відповідей буде реалізована у відповідному сервісі.
+У разі помилки транзакція скасовується, що запобігає частковому збереженню результатів.
 
 ---
 
-## 🔐 Authentication & Security
+## 🔐 Безпека
 
-![Status](https://img.shields.io/badge/Authentication-Implemented-brightgreen?style=flat-square)
-![Sessions](https://img.shields.io/badge/Sessions-Implemented-brightgreen?style=flat-square)
-![PBKDF2](https://img.shields.io/badge/PBKDF2-HMAC_SHA256-blueviolet?style=flat-square)
+Безпека реалізована на рівні автентифікації, доступу до ресурсів, валідації та роботи з базою даних.
 
-Модуль автентифікації забезпечує реєстрацію користувачів, перевірку облікових даних, створення та завершення користувацьких сесій.
+### Захист паролів
 
-### Основні компоненти
-
-| Компонент | Призначення |
-|---|---|
-| `AuthController` | Обробка HTTP-запитів автентифікації |
-| `AuthService` | Реєстрація та перевірка облікових даних |
-| `SessionService` | Керування користувацькими сесіями |
-| `Session` | Представлення користувацької сесії |
-| `PasswordUtils` | Хешування та перевірка паролів |
-| `AuthValidator` | Валідація облікових даних |
-
-### Data Transfer Objects
-
-| DTO | Поля |
-|---|---|
-| `RegisterRequest` | username, email, password |
-| `LoginRequest` | email, password |
-| `UserResponse` | id, username, email |
-
-`UserResponse` не містить пароля або його хешу.
-
-### Валідація
-
-| Поле | Вимоги |
-|---|---|
-| Username | 3–50 символів, латинські літери, цифри та підкреслення |
-| Email | Коректний базовий формат, до 255 символів |
-| Password | 8–128 символів при реєстрації |
-| Login password | Непорожнє значення до 128 символів |
-
-Електронна пошта нормалізується до нижнього регістру. Перед реєстрацією перевіряється унікальність імені користувача та email.
-
-### Хешування паролів
+![PBKDF2](https://img.shields.io/badge/PBKDF2-HMAC_SHA256-8B5CF6?style=flat-square)
+![Iterations](https://img.shields.io/badge/Iterations-600000-6366F1?style=flat-square)
 
 | Параметр | Значення |
 |---|---|
-| Алгоритм | PBKDF2WithHmacSHA256 |
+| Алгоритм | `PBKDF2WithHmacSHA256` |
 | Кількість ітерацій | 600 000 |
 | Розмір salt | 128 біт |
 | Розмір хешу | 256 біт |
-| Генерація salt | SecureRandom |
-| Кодування | Base64 |
-| Порівняння хешів | MessageDigest.isEqual |
+| Генератор випадкових значень | `SecureRandom` |
+| Порівняння хешів | `MessageDigest.isEqual` |
 
-Формат збереження:
+Формат збереження хешу:
 
 ```text
 iterations$salt$hash
 ```
 
-Паролі не зберігаються у відкритому вигляді. Для кожного нового хешу генерується випадковий salt.
+Паролі користувачів не зберігаються у відкритому вигляді та не передаються у відповідях API.
 
-### Життєвий цикл сесії
+### Автентифікація та сесії
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant A as AuthController
+    participant B as Browser
+    participant C as AuthController
     participant S as AuthService
-    participant D as PostgreSQL
+    participant R as UserRepository
     participant T as SessionService
 
-    C->>A: POST /api/auth/login
-    A->>S: Validate credentials
-    S->>D: Find user
-    D-->>S: User data
+    B->>C: POST /api/auth/login
+    C->>S: Validate credentials
+    S->>R: Find user by email
+    R-->>S: User data
     S->>S: Verify password
-    S-->>A: UserResponse
-    A->>T: Create session
-    T-->>A: Session token
-    A-->>C: UserResponse + Set-Cookie
+    S-->>C: UserResponse
+    C->>T: Create session
+    T-->>C: Session token
+    C-->>B: Set-Cookie + JSON
 
-    C->>A: GET /api/auth/me
-    A->>T: Validate session
-    T-->>A: Session information
-    A-->>C: Current user
+    B->>C: GET /api/auth/me
+    C->>T: Validate session
+    T-->>C: User ID
+    C-->>B: Current user
 
-    C->>A: POST /api/auth/logout
-    A->>T: Invalidate session
-    A-->>C: Clear cookie
+    B->>C: POST /api/auth/logout
+    C->>T: Invalidate session
+    C-->>B: Clear cookie
 ```
 
-Сесії зберігаються в оперативній пам'яті застосунку та мають обмежений термін дії.
+Сесії зберігаються в оперативній пам'яті сервера та мають обмежений термін дії. Для передачі токена використовується cookie `surveyhub_session` з параметрами `HttpOnly` та `SameSite=Lax`.
 
-Для передачі токена використовується cookie `surveyhub_session` з параметрами `HttpOnly` та `SameSite=Lax`.
+### Реалізовані механізми захисту
 
-Після виходу сесія стає недійсною, а cookie видаляється. Перезапуск сервера також призводить до втрати активних сесій.
-
-### Реалізовані заходи безпеки
-
-- Параметризовані SQL-запити.
-- Збереження пароля PostgreSQL у змінній середовища.
-- Хешування паролів за допомогою PBKDF2.
-- Генерація випадкових токенів сесій.
-- Обмеження терміну дії сесій.
-- Валідація вхідних даних.
-- Обмеження розміру запитів автентифікації.
-- Обробка некоректного JSON.
-- Використання HttpOnly cookie.
-- Заборона кешування відповідей Authentication API.
-- Відсутність паролів та їхніх хешів у відповідях API.
-- Перевірка ідентифікатора власника на рівні репозиторіїв.
-
-### Подальше вдосконалення
-
-- Перевірка прав доступу на рівні бізнес-логіки.
-- Обмеження кількості спроб входу.
-- Зменшення різниці часу відповіді при невдалому вході.
-- Захист від CSRF для операцій зміни даних.
-- Використання HTTPS та Secure cookie при розгортанні.
+| Механізм | Призначення |
+|---|---|
+| PreparedStatement | Захист параметризованих SQL-запитів від SQL Injection |
+| Password Hashing | Безпечне збереження паролів |
+| Session Validation | Перевірка автентифікації |
+| Ownership Validation | Обмеження доступу до чужих опитувань |
+| Input Validation | Перевірка вхідних даних |
+| Request Size Limits | Обмеження розміру окремих HTTP-запитів |
+| CSV Escaping | Екранування спеціальних символів |
+| CSV Formula Protection | Зниження ризику виконання формул при відкритті CSV |
+| Environment Variables | Збереження пароля БД поза вихідним кодом |
 
 ---
 
 ## 🌐 HTTP API
 
-### Основні маршрути
+Взаємодія клієнтської та серверної частин здійснюється через HTTP API. Основним форматом обміну даними є JSON.
 
-| Метод | Endpoint | Призначення |
-|---|---|---|
-| GET | `/` | Головна сторінка |
-| GET | `/api/health` | Перевірка доступності сервера |
-| GET | `/static/` | Статичні ресурси |
+**Base URL**
+
+```text
+http://localhost:8080
+```
 
 ### Authentication API
 
 | Метод | Endpoint | Призначення |
 |---|---|---|
-| POST | `/api/auth/register` | Реєстрація користувача |
-| POST | `/api/auth/login` | Вхід та створення сесії |
-| POST | `/api/auth/logout` | Завершення сесії |
-| GET | `/api/auth/me` | Отримання поточного користувача |
+| `POST` | `/api/auth/register` | Реєстрація |
+| `POST` | `/api/auth/login` | Вхід |
+| `POST` | `/api/auth/logout` | Вихід |
+| `GET` | `/api/auth/me` | Поточний користувач |
 
-### Приклад реєстрації
+### Survey API
 
-`POST /api/auth/register`
+| Метод | Endpoint | Призначення |
+|---|---|---|
+| `GET` | `/api/surveys` | Список власних опитувань |
+| `POST` | `/api/surveys` | Створення опитування |
+| `GET` | `/api/surveys/{id}` | Отримання опитування |
+| `PUT` | `/api/surveys/{id}` | Редагування |
+| `DELETE` | `/api/surveys/{id}` | Видалення |
+| `POST` | `/api/surveys/{id}/publish` | Публікація |
+| `POST` | `/api/surveys/{id}/unpublish` | Зняття з публікації |
+
+### Question API
+
+| Метод | Endpoint | Призначення |
+|---|---|---|
+| `GET` | `/api/questions/{surveyId}` | Список запитань |
+| `POST` | `/api/questions/{surveyId}` | Створення запитання |
+| `GET` | `/api/questions/{surveyId}/{questionId}` | Отримання запитання |
+| `PUT` | `/api/questions/{surveyId}/{questionId}` | Редагування |
+| `DELETE` | `/api/questions/{surveyId}/{questionId}` | Видалення |
+
+### Public Survey API
+
+| Метод | Endpoint | Призначення |
+|---|---|---|
+| `GET` | `/api/public/surveys/{token}` | Отримання опублікованого опитування |
+
+Публічний API також підтримує надсилання відповідей без автентифікації респондента.
+
+### Statistics API
+
+| Метод | Endpoint | Призначення |
+|---|---|---|
+| `GET` | `/api/statistics/{surveyId}` | Статистика опитування |
+| `GET` | `/api/statistics/{surveyId}/export` | Завантаження CSV |
+
+### System API
+
+| Метод | Endpoint | Призначення |
+|---|---|---|
+| `GET` | `/api/health` | Перевірка доступності сервера |
+
+<details>
+<summary><b>Приклад створення опитування</b></summary>
+
+<br>
+
+**POST /api/surveys**
 
 ```json
 {
-  "username": "survey_user",
-  "email": "user@example.com",
-  "password": "ExamplePassword123!"
+  "title": "Опитування студентів",
+  "description": "Дослідження якості навчального процесу"
 }
 ```
 
-### Приклад входу
-
-`POST /api/auth/login`
-
-```json
-{
-  "email": "user@example.com",
-  "password": "ExamplePassword123!"
-}
-```
-
-### Приклад відповіді
+Приклад відповіді:
 
 ```json
 {
   "id": 1,
-  "username": "survey_user",
-  "email": "user@example.com"
+  "title": "Опитування студентів",
+  "description": "Дослідження якості навчального процесу",
+  "shareToken": "a1b2c3d4e5f678901234567890abcdef",
+  "published": false,
+  "createdAt": "2026-12-12T12:00:00",
+  "responseCount": 0
 }
 ```
 
-### Приклад помилки
+</details>
+
+<details>
+<summary><b>Приклад створення запитання</b></summary>
+
+<br>
+
+**POST /api/questions/1**
+
+```json
+{
+  "questionText": "Які мови програмування ви вивчаєте?",
+  "questionType": "MULTIPLE_CHOICE",
+  "required": true,
+  "options": [
+    "Java",
+    "Python",
+    "JavaScript",
+    "C++"
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary><b>HTTP-коди відповідей</b></summary>
+
+<br>
+
+| Код | Значення |
+|---|---|
+| `200 OK` | Успішне виконання |
+| `201 Created` | Ресурс створено |
+| `400 Bad Request` | Некоректні вхідні дані |
+| `401 Unauthorized` | Необхідна автентифікація |
+| `404 Not Found` | Ресурс не знайдено або недоступний |
+| `405 Method Not Allowed` | Метод не підтримується |
+| `409 Conflict` | Конфлікт облікових даних |
+| `413 Payload Too Large` | Перевищено допустимий розмір запиту |
+| `500 Internal Server Error` | Внутрішня помилка сервера |
+
+Приклад повідомлення про помилку:
 
 ```json
 {
@@ -503,27 +630,57 @@ sequenceDiagram
 }
 ```
 
-### HTTP Status Codes
+</details>
 
-| Код | Значення |
-|---|---|
-| 200 | Успішне виконання |
-| 201 | Ресурс створено |
-| 400 | Некоректні дані запиту |
-| 401 | Необхідна автентифікація або неправильні облікові дані |
-| 404 | Маршрут не знайдено |
-| 405 | HTTP-метод не підтримується |
-| 409 | Конфлікт облікових даних |
-| 413 | Перевищено допустимий розмір запиту |
-| 500 | Внутрішня помилка сервера |
+---
 
-Для неправильного пароля та неіснуючого email використовується однакове повідомлення:
+## 📊 Статистика та експорт
+
+Після отримання відповідей власник опитування може переглянути результати безпосередньо в особистому кабінеті.
+
+Система відображає:
+
+- Загальну кількість проходжень опитування.
+- Кількість запитань.
+- Кількість респондентів, які відповіли на кожне запитання.
+- Кількість пропущених запитань.
+- Кількість голосів за кожен варіант.
+- Відсотковий розподіл відповідей.
+- Текстові відповіді респондентів.
+
+### Розрахунок відсотків
+
+Відсоток голосів за варіант визначається відносно кількості респондентів, які відповіли на відповідне запитання.
 
 ```text
-Invalid email or password
+Percentage = (Option votes / Answered respondents) × 100
 ```
 
-Authentication API перевірено автоматизованими тестами та ручними HTTP-запитами.
+Для запитань з множинним вибором сума відсотків може перевищувати 100%, оскільки один респондент може обрати декілька варіантів.
+
+```mermaid
+pie showData
+    title Приклад результатів запитання
+    "Java" : 50
+    "Python" : 25
+    "JavaScript" : 15
+    "C++" : 10
+```
+
+*Діаграма наведена для демонстрації принципу представлення результатів запитання з одним варіантом відповіді.*
+
+### CSV Export
+
+Результати можна завантажити у форматі CSV для подальшого аналізу в Microsoft Excel або інших табличних редакторах.
+
+Особливості експорту:
+
+- Кодування UTF-8 з BOM.
+- Підтримка українських символів.
+- Розділення значень комами.
+- Екранування лапок та спеціальних символів.
+- Експорт текстових відповідей і статистики голосування.
+- Перевірка прав доступу власника опитування.
 
 ---
 
@@ -531,196 +688,108 @@ Authentication API перевірено автоматизованими тес�
 
 <div align="center">
 
-![Tests](https://img.shields.io/badge/Total_Tests-129-blue?style=for-the-badge)
-![Passed](https://img.shields.io/badge/Passed-129-brightgreen?style=for-the-badge)
-![Failed](https://img.shields.io/badge/Failed-0-success?style=for-the-badge)
-![Success](https://img.shields.io/badge/Success_Rate-100%25-brightgreen?style=for-the-badge)
+![Total](https://img.shields.io/badge/Total_Tests-222-6366F1?style=for-the-badge)
+![Passed](https://img.shields.io/badge/Passed-222-22C55E?style=for-the-badge)
+![Failed](https://img.shields.io/badge/Failed-0-22C55E?style=for-the-badge)
 
-![Integration](https://img.shields.io/badge/Database_Tests-60-blue?style=flat-square)
-![Unit](https://img.shields.io/badge/Unit_Tests-48-blueviolet?style=flat-square)
-![HTTP](https://img.shields.io/badge/HTTP_API_Tests-21-orange?style=flat-square)
-![Classes](https://img.shields.io/badge/Test_Classes-11-green?style=flat-square)
+### 100% Test Success Rate
+
+![Progress](https://progress-bar.xyz/100/?title=Tests%20Passed&width=500&color=22C55E)
+
+![JUnit](https://img.shields.io/badge/JUnit_5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![Mockito](https://img.shields.io/badge/Mockito-78A641?style=flat-square)
+![Integration](https://img.shields.io/badge/PostgreSQL-Integration_Tests-4169E1?style=flat-square)
 
 </div>
 
-Для тестування використовуються JUnit 5 та Mockito.
+### Результат комплексного запуску
 
-Інтеграційні тести перевіряють роботу репозиторіїв з реальною базою даних PostgreSQL. Модульні тести та тести Authentication API не потребують підключення до реальної бази даних.
+| Показник | Результат |
+|---|---:|
+| Загальна кількість тестів | 222 |
+| Успішно пройдено | 222 |
+| Провалено | 0 |
+| Успішність | 100% |
+| Час виконання | 54,04 с |
+| Код завершення | 0 |
 
-### Результати тестування
+Останній комплексний запуск виконано через JUnit в IntelliJ IDEA **12 грудня 2026 року**.
 
-| Тестовий клас | Тип | Результат |
-|---|---|---:|
-| UserRepositoryTest | Integration | ✅ 2/2 |
-| SurveyRepositoryTest | Integration | ✅ 9/9 |
-| QuestionRepositoryTest | Integration | ✅ 10/10 |
-| QuestionOptionRepositoryTest | Integration | ✅ 10/10 |
-| ResponseRepositoryTest | Integration | ✅ 10/10 |
-| AnswerRepositoryTest | Integration | ✅ 12/12 |
-| SubmissionRepositoryTest | Integration | ✅ 7/7 |
-| PasswordUtilsTest | Unit | ✅ 13/13 |
-| AuthServiceTest | Unit | ✅ 17/17 |
-| SessionServiceTest | Unit | ✅ 18/18 |
-| AuthControllerTest | HTTP API | ✅ 21/21 |
-| **Всього** | **All tests** | **129/129** |
-
-Результати наведено за успішними запусками окремих тестових класів.
-
-### Розподіл тестів
+### Стратегія тестування
 
 ```mermaid
-pie showData
-    title SurveyHub Tests
-    "Database Integration" : 60
-    "PasswordUtils" : 13
-    "AuthService" : 17
-    "SessionService" : 18
-    "Authentication API" : 21
-```
+flowchart TD
+    A["SurveyHub Test Suite"]
 
-### Основні сценарії тестування
+    A --> B["Unit Tests"]
+    A --> C["Integration Tests"]
+    A --> D["HTTP API Tests"]
+
+    B --> E["Business Logic"]
+    B --> F["Validation"]
+    B --> G["Security & CSV"]
+
+    C --> H["PostgreSQL"]
+    C --> I["Transactions"]
+    C --> J["Statistics"]
+
+    D --> K["Controllers"]
+    D --> L["HTTP Status Codes"]
+    D --> M["JSON & Cookies"]
+
+    classDef root fill:#6366f1,stroke:#4338ca,color:#fff
+    classDef category fill:#8b5cf6,stroke:#7c3aed,color:#fff
+    classDef leaf fill:#475569,stroke:#334155,color:#fff
+
+    class A root
+    class B,C,D category
+    class E,F,G,H,I,J,K,L,M leaf
+```
 
 | Категорія | Що перевіряється |
 |---|---|
-| Database | CRUD, обмеження, зв'язки та цілісність даних |
-| Transactions | Атомарність збереження та rollback |
-| Password Hashing | Хешування, перевірка паролів та некоректних хешів |
-| Authentication | Реєстрація, вхід, валідація та обробка дублікатів |
-| Sessions | Створення, перевірка та завершення сесій |
-| HTTP API | Маршрути, HTTP-статуси, JSON, cookie та обробка помилок |
+| Repository Tests | CRUD, зв'язки, SQL-запити та цілісність даних |
+| Transaction Tests | Атомарність збереження та rollback |
+| Authentication Tests | Реєстрація, вхід та обробка винятків |
+| Session Tests | Створення, перевірка та завершення сесій |
+| Validation Tests | Коректність запитань та відповідей |
+| HTTP API Tests | HTTP-статуси, маршрути, JSON та cookie |
+| Statistics Tests | Підрахунок відповідей, відсотків і пропущених запитань |
+| CSV Export Tests | Формат, кодування, екранування та захист від формул |
 
-### Архітектура тестування API
+### Запуск тестів
 
-```mermaid
-flowchart LR
-    A[JUnit 5] --> B[Java HttpClient]
-    B --> C[Test HTTP Server]
-    C --> D[AuthController]
-    D --> E[Authentication Components]
-    E --> F[Mocked Dependencies]
-```
-
-HTTP-тести використовують тестовий сервер та справжні HTTP-запити, що дозволяє перевіряти поведінку контролера без запуску основного застосунку.
-
-### Запуск усіх тестів
+Перед запуском інтеграційних тестів необхідно налаштувати PostgreSQL, виконати SQL-схему та встановити змінну середовища `DB_PASSWORD`.
 
 ```bash
 mvn test
 ```
 
-Перед запуском інтеграційних тестів необхідно налаштувати PostgreSQL, створити таблиці та встановити змінну середовища `DB_PASSWORD`.
-
-### Запуск окремих тестів
+Запуск окремих тестових класів:
 
 ```bash
-mvn -Dtest=PasswordUtilsTest test
 mvn -Dtest=AuthServiceTest test
-mvn -Dtest=SessionServiceTest test
-mvn -Dtest=AuthControllerTest test
+mvn -Dtest=SubmissionValidatorTest test
+mvn -Dtest=StatisticsRepositoryTest test
+mvn -Dtest=CsvExportServiceTest test
 ```
 
-На поточному етапі інтеграційні тести використовують локальну базу даних розробки. Надалі передбачається налаштування окремої тестової бази даних.
+Також усі тести можна запустити через IntelliJ IDEA, створивши JUnit-конфігурацію для пакета `com.surveyhub`.
 
----
-
-## 📌 Roadmap
-
-### Етап 1. Підготовка проєкту
-
-![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
-
-- [x] Створення репозиторію
-- [x] Налаштування Maven та залежностей
-- [x] Підготовка SDLC та SDD
-- [x] Формування структури проєкту
-
-### Етап 2. Сервер та база даних
-
-![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
-
-- [x] Реалізація HTTP-сервера
-- [x] Health Endpoint
-- [x] Налаштування PostgreSQL
-- [x] Створення SQL-схеми
-- [x] Реалізація JDBC-підключення
-
-### Етап 3. Repository Layer
-
-![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
-
-- [x] Моделі предметної області
-- [x] Репозиторії сутностей
-- [x] CRUD-операції
-- [x] Транзакційне збереження відповідей
-- [x] 60 інтеграційних тестів
-
-### Етап 4. Authentication
-
-![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
-
-- [x] Хешування паролів
-- [x] DTO та власні винятки
-- [x] Валідація облікових даних
-- [x] Сервіс реєстрації та входу
-- [x] Керування користувацькими сесіями
-- [x] HTTP API реєстрації
-- [x] HTTP API входу
-- [x] HTTP API виходу
-- [x] Отримання поточного користувача
-- [x] Автоматизоване тестування
-
-### Етап 5. Survey Management
-
-![Status](https://img.shields.io/badge/Status-Planned-lightgrey?style=flat-square)
-
-- [ ] Сервіс керування опитуваннями
-- [ ] Керування запитаннями та варіантами
-- [ ] Перевірка прав доступу
-- [ ] Публікація опитувань
-- [ ] Анонімне проходження
-- [ ] Валідація відповідей
-- [ ] Статистика результатів
-- [ ] Експорт у CSV
-- [ ] Реалізація Survey API
-- [ ] Тестування бізнес-логіки
-
-### Етап 6. Frontend
-
-![Status](https://img.shields.io/badge/Status-In_Progress-yellow?style=flat-square)
-
-- [x] Головна сторінка
-- [x] Базове оформлення CSS
-- [x] Обробка статичних ресурсів
-- [ ] Сторінка реєстрації
-- [ ] Сторінка входу
-- [ ] Особистий кабінет
-- [ ] Конструктор опитувань
-- [ ] Сторінка проходження
-- [ ] Сторінка результатів
-- [ ] Інтеграція з HTTP API
-- [ ] Адаптивне оформлення
-
-### Етап 7. Завершення проєкту
-
-![Status](https://img.shields.io/badge/Status-Planned-lightgrey?style=flat-square)
-
-- [ ] Комплексне тестування
-- [ ] Виправлення помилок
-- [ ] Рефакторинг
-- [ ] Фінальне оновлення документації
-- [ ] Підготовка демонстраційних даних
-- [ ] Підготовка до захисту
+> 100% успішність означає, що всі наявні автоматизовані тести пройдено. Цей показник не є відсотком покриття вихідного коду.
 
 ---
 
 ## 💻 Локальний запуск
 
-### Вимоги
+### Системні вимоги
 
-- Java 21
-- Maven
-- PostgreSQL 18
-- IntelliJ IDEA або інше середовище розробки
+| Компонент | Версія |
+|---|---|
+| Java JDK | 21 |
+| PostgreSQL | 18 |
+| Apache Maven | 3.x |
+| IDE | IntelliJ IDEA або інше середовище розробки |
 
 ### 1. Клонування репозиторію
 
@@ -731,11 +800,13 @@ cd SurveyHub
 
 ### 2. Створення бази даних
 
+Відкрити pgAdmin або PostgreSQL CLI та виконати:
+
 ```sql
 CREATE DATABASE surveyhub;
 ```
 
-Підключитися до бази даних `surveyhub` та виконати SQL-скрипт:
+Підключитися до створеної бази даних і виконати SQL-скрипт:
 
 ```text
 src/main/resources/db/schema.sql
@@ -743,34 +814,53 @@ src/main/resources/db/schema.sql
 
 ### 3. Налаштування підключення
 
-```text
-Host: localhost
-Port: 5432
-Database: surveyhub
-Username: postgres
-```
+За замовчуванням використовуються такі параметри:
 
-У Run Configuration необхідно встановити змінну середовища `DB_PASSWORD` зі своїм паролем PostgreSQL.
+| Параметр | Значення |
+|---|---|
+| Host | localhost |
+| Port | 5432 |
+| Database | surveyhub |
+| Username | postgres |
+| Password | Environment variable |
 
-Для PowerShell:
+Встановити змінну середовища `DB_PASSWORD`.
+
+**Windows PowerShell**
 
 ```powershell
 $env:DB_PASSWORD = "your_database_password"
 ```
 
-Пароль бази даних не потрібно додавати до вихідного коду або GitHub-репозиторію.
+**Linux / macOS**
 
-### 4. Збірка проєкту
+```bash
+export DB_PASSWORD="your_database_password"
+```
+
+При запуску через IntelliJ IDEA змінну необхідно додати до Environment variables відповідної Run Configuration.
+
+> Не додавайте справжній пароль бази даних до вихідного коду, README або Git-репозиторію.
+
+### 4. Збірка
 
 ```bash
 mvn clean compile
 ```
 
-### 5. Запуск застосунку
+Якщо Maven не встановлено окремо, можна використати Bundled Maven в IntelliJ IDEA.
 
-Запустити клас `Main.java` через IntelliJ IDEA.
+### 5. Запуск сервера
 
-При успішному запуску в консолі з'явиться:
+Відкрити клас:
+
+```text
+src/main/java/com/surveyhub/Main.java
+```
+
+Запустити метод `main()` через IntelliJ IDEA.
+
+Очікуваний результат у консолі:
 
 ```text
 Database connection successful!
@@ -780,80 +870,124 @@ http://localhost:8080
 
 ### 6. Відкрити застосунок
 
-| Ресурс | Посилання |
+<div align="center">
+
+[![Open SurveyHub](https://img.shields.io/badge/Open-SurveyHub-6366F1?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:8080)
+
+</div>
+
+| Сторінка | Адреса |
 |---|---|
-| SurveyHub | [localhost:8080](http://localhost:8080) |
-| Health Check | [localhost:8080/api/health](http://localhost:8080/api/health) |
+| Головна | [localhost:8080](http://localhost:8080) |
+| Реєстрація | [Register](http://localhost:8080/static/register.html) |
+| Вхід | [Login](http://localhost:8080/static/login.html) |
+| Особистий кабінет | [Dashboard](http://localhost:8080/static/dashboard.html) |
+| Стан сервера | [Health Check](http://localhost:8080/api/health) |
+
+Посилання доступні після запуску застосунку на локальному комп'ютері.
+
+---
+
+## 📈 Етапи розробки
+
+Розробка виконувалася поступово, з розподілом функціоналу на окремі логічні етапи та використанням Git для контролю версій.
+
+```mermaid
+flowchart LR
+    A["01<br/>Planning"]
+    B["02<br/>Infrastructure"]
+    C["03<br/>Database"]
+    D["04<br/>Authentication"]
+    E["05<br/>Survey Management"]
+    F["06<br/>Frontend"]
+    G["07<br/>Analytics"]
+    H["08<br/>Testing"]
+
+    A --> B --> C --> D --> E --> F --> G --> H
+
+    classDef done fill:#6366f1,stroke:#4338ca,color:#fff
+    classDef final fill:#16a34a,stroke:#15803d,color:#fff
+
+    class A,B,C,D,E,F,G done
+    class H final
+```
+
+| Етап | Результат | Статус |
+|---|---|:---:|
+| Планування | Визначення вимог та архітектури | ✅ |
+| Інфраструктура | Maven, HTTP-сервер, конфігурація | ✅ |
+| База даних | SQL-схема, моделі та репозиторії | ✅ |
+| Автентифікація | Реєстрація, вхід та сесії | ✅ |
+| Опитування | CRUD, конструктор та публікація | ✅ |
+| Frontend | Вебінтерфейс користувача | ✅ |
+| Аналітика | Статистика та CSV | ✅ |
+| Автоматизоване тестування | 222 успішні тести | ✅ |
+
+---
+
+## 🔮 Подальший розвиток
+
+Основний функціонал навчального проєкту реалізовано. Архітектура дозволяє розширювати систему без повної переробки застосунку.
+
+Можливі напрями розвитку:
+
+- [ ] Розгортання застосунку на віддаленому сервері.
+- [ ] Використання HTTPS та Secure cookie.
+- [ ] Додатковий захист від CSRF.
+- [ ] Обмеження кількості спроб входу.
+- [ ] Окрема база даних для інтеграційних тестів.
+- [ ] Налаштування CI/CD через GitHub Actions.
+- [ ] Шаблони опитувань.
+- [ ] Додаткові типи запитань.
+- [ ] Фільтрація результатів за періодом.
+- [ ] Розширена візуалізація статистики.
+
+Поточна версія призначена для локального використання та демонстрації в межах навчального курсу. Для публічного розгортання необхідні додаткові заходи безпеки.
 
 ---
 
 ## 📚 Документація
 
-| Документ | Опис |
+| Документ | Зміст |
 |---|---|
-| [README.md](README.md) | Загальна інформація про проєкт |
-| [SDLC.md](SDLC.md) | Життєвий цикл розробки |
-| [SDD.md](SDD.md) | Архітектура та проєктування системи |
+| [SDLC.md](SDLC.md) | Життєвий цикл розробки програмного забезпечення |
+| [SDD.md](SDD.md) | Архітектура та технічне проєктування |
 | [schema.sql](src/main/resources/db/schema.sql) | Структура бази даних |
 | [pom.xml](pom.xml) | Конфігурація Maven та залежності |
-
----
-
-## 📈 Поточний стан розробки
-
-<div align="center">
-
-![Database](https://img.shields.io/badge/Database-Ready-brightgreen?style=for-the-badge)
-![Repository](https://img.shields.io/badge/Repository_Layer-Ready-brightgreen?style=for-the-badge)
-![Authentication](https://img.shields.io/badge/Authentication-Ready-brightgreen?style=for-the-badge)
-![Frontend](https://img.shields.io/badge/Frontend-In_Development-yellow?style=for-the-badge)
-
-</div>
-
-| Показник | Кількість |
-|---|---:|
-| Таблиці бази даних | 6 |
-| Репозиторії | 7 |
-| Сервіси | 2 |
-| HTTP-контролери | 4 |
-| DTO | 3 |
-| Власні винятки | 3 |
-| Маршрути Authentication API | 4 |
-| Тестові класи | 11 |
-| Інтеграційні тести PostgreSQL | 60 |
-| Модульні тести | 48 |
-| HTTP API тести | 21 |
-| Успішно пройдені тести | **129/129** |
-
-На поточному етапі реалізовано фундамент вебзастосунку, шар доступу до даних та модуль автентифікації з підтримкою користувацьких сесій.
-
-Наступні етапи розробки передбачають створення інтерфейсу реєстрації та входу, особистого кабінету, конструктора опитувань та основного Survey API.
+| [Commit History](https://github.com/pentasloww/SurveyHub/commits/main/) | Історія розробки проєкту |
 
 ---
 
 ## 👨‍💻 Автор
 
-**Герасименко Ярослав**
+<div align="center">
 
-- Курс: Java Professional
-- Рік розробки: 2026
-- GitHub: [pentasloww](https://github.com/pentasloww)
+<img src="https://github.com/pentasloww.png?size=120" width="100" alt="Author avatar"/>
+
+### Герасименко Ярослав
+
+**Java Professional Student**
+
+Java Development · Backend · Databases · Software Engineering
+
+[![GitHub](https://img.shields.io/badge/GitHub-pentasloww-181717?style=for-the-badge&logo=github)](https://github.com/pentasloww)
+
+</div>
+
+SurveyHub створено як навчальний проєкт для практичного застосування знань з Java, баз даних, веброзробки, архітектури програмного забезпечення та автоматизованого тестування.
 
 ---
 
 <div align="center">
 
-### 📊 SurveyHub
+### SurveyHub
 
-**Create. Share. Analyze.**
+*Every answer matters.*
 
-![Java](https://img.shields.io/badge/Made_with-Java-orange?style=flat-square&logo=openjdk)
-![PostgreSQL](https://img.shields.io/badge/Powered_by-PostgreSQL-blue?style=flat-square&logo=postgresql)
-![JUnit](https://img.shields.io/badge/Tested_with-JUnit_5-green?style=flat-square&logo=junit5)
-![Mockito](https://img.shields.io/badge/Mocked_with-Mockito-brightgreen?style=flat-square)
-
-🚧 Project is under active development 🚧
+**Designed, developed and tested with Java.**
 
 © 2026 SurveyHub
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=120&section=footer"/>
 
 </div>
