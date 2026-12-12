@@ -821,15 +821,6 @@
         const actions = document.createElement("div");
         actions.className = "survey-actions";
 
-        const questionsButton = createActionButton(
-            "Редагувати запитання",
-            "button-secondary",
-            () => {
-                window.location.href =
-                    `/static/editor.html?id=${survey.id}`;
-            }
-        );
-
         const editButton = createActionButton(
             "Редагувати",
             "button-secondary",
@@ -856,12 +847,46 @@
             )
         );
 
+        const questionsButton = createActionButton(
+            "Редагувати запитання",
+            "button-secondary",
+            () => window.location.assign(
+                `/static/editor.html?id=${encodeURIComponent(survey.id)}`
+            )
+        );
+
         actions.append(
-            questionsButton,
             editButton,
+            questionsButton,
             publishButton,
             deleteButton
         );
+
+        if (survey.published && survey.shareToken) {
+            const publicUrl = new URL('/static/survey.html', window.location.origin);
+            publicUrl.searchParams.set('token', survey.shareToken);
+
+            const copyButton = createActionButton(
+                "Копіювати посилання",
+                "button-secondary",
+                async () => {
+                    try {
+                        await navigator.clipboard.writeText(publicUrl.href);
+                        showSuccess("Посилання скопійовано.");
+                    } catch (error) {
+                        window.prompt("Скопіюйте посилання:", publicUrl.href);
+                    }
+                }
+            );
+
+            const openButton = createActionButton(
+                "Відкрити опитування",
+                "button-secondary",
+                () => window.open(publicUrl.href, "_blank", "noopener,noreferrer")
+            );
+
+            actions.append(copyButton, openButton);
+        }
 
         card.append(
             header,
