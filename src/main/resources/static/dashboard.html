@@ -855,9 +855,18 @@
             )
         );
 
+        const statisticsButton = createActionButton(
+            "Переглянути статистику",
+            "button-secondary",
+            () => window.location.assign(
+                `/static/statistics.html?id=${encodeURIComponent(survey.id)}`
+            )
+        );
+
         actions.append(
             editButton,
             questionsButton,
+            statisticsButton,
             publishButton,
             deleteButton
         );
