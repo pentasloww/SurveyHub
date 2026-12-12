@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика | SurveyHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f5fc;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 24px 6%;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .logo {
+            color: #1e293b;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #4f46e5;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: #4f46e5;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .muted {
+            color: #64748b;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #4338ca;
+        }
+
+        .button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .secondary:hover {
+            background: #e0e7ff;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .summary-value {
+            margin-top: 14px;
+            color: #4f46e5;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .question-title {
+            margin: 12px 0;
+            font-size: 21px;
+            overflow-wrap: anywhere;
+        }
+
+        .question-type {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .question-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .option-row {
+            margin-bottom: 22px;
+        }
+
+        .option-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .option-value {
+            color: #4f46e5;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bar-track {
+            height: 18px;
+            background: #eef2ff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            background: linear-gradient(
+                    90deg,
+                    #4f46e5,
+                    #818cf8
+            );
+        }
+
+        .text-answer {
+            background: #f8fafc;
+            border-left: 4px solid #818cf8;
+            border-radius: 7px;
+            padding: 16px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .published {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .draft {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .error {
+            padding: 18px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .footnote {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 700px) {
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .option-heading {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="/" class="logo">
+        SurveyHub<span>.</span>
+    </a>
+
+    <a href="/static/dashboard.html"
+       class="button secondary">
+        До особистого кабінету
+    </a>
+
+</header>
+
+<div class="container">
+
+    <p id="loading">
+        Завантаження статистики...
+    </p>
+
+    <div id="errorMessage"
+         class="error"
+         role="alert"
+         hidden></div>
+
+    <div id="statisticsContent" hidden>
+
+        <div class="page-heading">
+
+            <div>
+
+                <div class="eyebrow">
+                    АНАЛІТИКА ОПИТУВАННЯ
+                </div>
+
+                <h1 id="surveyTitle"></h1>
+
+                <p id="surveyDescription"
+                   class="muted"></p>
+
+                <span id="surveyStatus"
+                      class="status"></span>
+
+            </div>
+
+            <button id="refreshButton"
+                    class="button">
+                Оновити статистику
+            </button>
+
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Усього респондентів
+                </div>
+
+                <div class="summary-value"
+                     id="totalResponses">0</div>
+
+            </div>
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Кількість запитань
+                </div>
+
+                <div class="summary-value"
+                     id="totalQuestions">0</div>
+
+            </div>
+
+            <div class="summary-card">
+
+                <div class="summary-label">
+                    Рівень заповнення
+                </div>
+
+                <div class="summary-value"
+                     id="completionRate">0%</div>
+
+            </div>
+
+        </div>
+
+        <h2>Результати за запитаннями</h2>
+
+        <div id="questionsList"></div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 SurveyHub
+</footer>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    const surveyId = new URLSearchParams(
+        window.location.search
+    ).get("id");
+
+    const questionTypes = {
+        SINGLE_CHOICE: "Один варіант",
+        MULTIPLE_CHOICE: "Декілька варіантів",
+        TEXT: "Текстова відповідь"
+    };
+
+    function createElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
+    }
+
+    function showError(message) {
+
+        $("errorMessage").textContent = message;
+
+        $("errorMessage").hidden = false;
+    }
+
+    function calculateCompletion(statistics) {
+
+        const possibleAnswers =
+            statistics.totalResponses
+            * statistics.totalQuestions;
+
+        if (possibleAnswers === 0) {
+            return 0;
+        }
+
+        const answered = statistics.questions.reduce(
+            (sum, question) =>
+                sum + question.answeredCount,
+            0
+        );
+
+        return Math.round(
+            answered / possibleAnswers * 100
+        );
+    }
+
+    function renderSummary(statistics) {
+
+        $("surveyTitle").textContent =
+            statistics.title;
+
+        $("surveyDescription").textContent =
+            statistics.description || "";
+
+        $("totalResponses").textContent =
+            statistics.totalResponses;
+
+        $("totalQuestions").textContent =
+            statistics.totalQuestions;
+
+        $("completionRate").textContent =
+            `${calculateCompletion(statistics)}%`;
+
+        const status = $("surveyStatus");
+
+        status.textContent = statistics.published
+            ? "Опубліковано"
+            : "Не опубліковано";
+
+        status.className = statistics.published
+            ? "status published"
+            : "status draft";
+
+        document.title =
+            `${statistics.title} | Статистика`;
+    }
+
+    function renderOption(option) {
+
+        const row = createElement(
+            "div",
+            "option-row"
+        );
+
+        const heading = createElement(
+            "div",
+            "option-heading"
+        );
+
+        const label = createElement(
+            "span",
+            "option-label",
+            option.optionText
+        );
+
+        const value = createElement(
+            "span",
+            "option-value",
+            `${option.answerCount} (${option.percentage.toFixed(1)}%)`
+        );
+
+        heading.append(label, value);
+
+        const track = createElement(
+            "div",
+            "bar-track"
+        );
+
+        const fill = createElement(
+            "div",
+            "bar-fill"
+        );
+
+        const percentage = Math.max(
+            0,
+            Math.min(100, option.percentage)
+        );
+
+        fill.style.width = `${percentage}%`;
+
+        track.appendChild(fill);
+
+        row.append(heading, track);
+
+        return row;
+    }
+
+    function renderTextAnswers(card, answers) {
+
+        if (!answers || answers.length === 0) {
+
+            card.appendChild(
+                createElement(
+                    "div",
+                    "empty",
+                    "Текстових відповідей поки немає."
+                )
+            );
+
+            return;
+        }
+
+        answers.forEach((answer, index) => {
+
+            card.appendChild(
+                createElement(
+                    "div",
+                    "text-answer",
+                    `${index + 1}. ${answer}`
+                )
+            );
+        });
+    }
+
+    function renderQuestion(question, index) {
+
+        const card = createElement(
+            "section",
+            "question-card"
+        );
+
+        const type = createElement(
+            "span",
+            "question-type",
+            questionTypes[question.questionType]
+            || question.questionType
+        );
+
+        const title = createElement(
+            "h3",
+            "question-title",
+            `${index + 1}. ${question.questionText}`
+        );
+
+        const meta = createElement(
+            "div",
+            "question-meta"
+        );
+
+        meta.append(
+            createElement(
+                "span",
+                "",
+                `Відповіли: ${question.answeredCount}`
+            ),
+
+            createElement(
+                "span",
+                "",
+                `Пропустили: ${question.skippedCount}`
+            ),
+
+            createElement(
+                "span",
+                "",
+                question.required
+                    ? "Обов'язкове"
+                    : "Необов'язкове"
+            )
+        );
+
+        card.append(type, title, meta);
+
+        if (question.questionType === "TEXT") {
+
+            renderTextAnswers(
+                card,
+                question.textAnswers
+            );
+
+        } else {
+
+            for (const option of question.options || []) {
+
+                card.appendChild(
+                    renderOption(option)
+                );
+            }
+
+            const note =
+                question.questionType === "MULTIPLE_CHOICE"
+                    ? "Відсотки розраховано від кількості респондентів, які відповіли на запитання. Сума може перевищувати 100%."
+                    : "Відсотки розраховано від кількості респондентів, які відповіли на запитання.";
+
+            card.appendChild(
+                createElement(
+                    "p",
+                    "footnote",
+                    note
+                )
+            );
+        }
+
+        return card;
+    }
+
+    function renderQuestions(questions) {
+
+        $("questionsList").replaceChildren();
+
+        if (!questions || questions.length === 0) {
+
+            $("questionsList").appendChild(
+                createElement(
+                    "div",
+                    "empty",
+                    "Опитування ще не містить запитань."
+                )
+            );
+
+            return;
+        }
+
+        questions.forEach((question, index) => {
+
+            $("questionsList").appendChild(
+                renderQuestion(question, index)
+            );
+        });
+    }
+
+    async function loadStatistics() {
+
+        $("errorMessage").hidden = true;
+
+        $("refreshButton").disabled = true;
+
+        $("refreshButton").textContent =
+            "Завантаження...";
+
+        try {
+
+            if (!surveyId || !/^[1-9]\d*$/.test(surveyId)) {
+
+                throw new Error(
+                    "Некоректний ідентифікатор опитування."
+                );
+            }
+
+            const response = await fetch(
+                `/api/statistics/${surveyId}`,
+                {
+                    cache: "no-store",
+                    credentials: "same-origin"
+                }
+            );
+
+            if (response.status === 401) {
+
+                window.location.replace(
+                    "/static/login.html"
+                );
+
+                return;
+            }
+
+            if (response.status === 404) {
+
+                throw new Error(
+                    "Опитування не знайдено або доступ заборонено."
+                );
+            }
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Не вдалося завантажити статистику."
+                );
+            }
+
+            const statistics = await response.json();
+
+            renderSummary(statistics);
+
+            renderQuestions(statistics.questions);
+
+            $("statisticsContent").hidden = false;
+
+        } catch (error) {
+
+            showError(error.message);
+
+        } finally {
+
+            $("loading").hidden = true;
+
+            $("refreshButton").disabled = false;
+
+            $("refreshButton").textContent =
+                "Оновити статистику";
+        }
+    }
+
+    $("refreshButton").addEventListener(
+        "click",
+        loadStatistics
+    );
+
+    loadStatistics();
+</script>
+
+</body>
+</html>
