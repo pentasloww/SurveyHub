@@ -91,6 +91,7 @@
   const formMessage = document.getElementById("formMessage");
 
   let isSubmitting = false;
+  let isAuthenticated = false;
 
   const errorMessages = {
     "Invalid email or password":
@@ -125,19 +126,23 @@
   function updateButton() {
     loginButton.disabled =
             isSubmitting ||
+            isAuthenticated ||
             email.value.trim() === "" ||
             password.value === "";
   }
 
   form.addEventListener("input", function () {
-    hideMessage();
+    if (!isAuthenticated) {
+      hideMessage();
+    }
+
     updateButton();
   });
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    if (isSubmitting) {
+    if (isSubmitting || isAuthenticated) {
       return;
     }
 
@@ -178,12 +183,19 @@
         return;
       }
 
+      isAuthenticated = true;
       password.value = "";
 
       showMessage(
               "Вхід успішний! Вітаємо, " + data.username + "!",
               "success"
       );
+
+      loginButton.textContent = "Перенаправлення...";
+
+      setTimeout(function () {
+        window.location.replace("/static/dashboard.html");
+      }, 1000);
 
     } catch (error) {
       showMessage(
@@ -192,7 +204,11 @@
       );
     } finally {
       isSubmitting = false;
-      loginButton.textContent = "Увійти";
+
+      if (!isAuthenticated) {
+        loginButton.textContent = "Увійти";
+      }
+
       updateButton();
     }
   });
