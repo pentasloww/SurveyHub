@@ -10,11 +10,13 @@ import com.surveyhub.controller.StaticFileController;
 import com.surveyhub.controller.SurveyController;
 import com.surveyhub.controller.QuestionController;
 import com.surveyhub.controller.PublicSurveyController;
+import com.surveyhub.controller.StatisticsController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.SurveyService;
 import com.surveyhub.service.QuestionService;
 import com.surveyhub.service.PublicSurveyService;
+import com.surveyhub.service.StatisticsService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -30,7 +32,8 @@ public class Main {
                      DatabaseConnection.getConnection()) {
 
             System.out.println(
-                    "Database connection successful!");
+                    "Database connection successful!"
+            );
 
         } catch (SQLException e) {
 
@@ -46,19 +49,27 @@ public class Main {
                 new InetSocketAddress(
                         ServerConfig.HOST,
                         ServerConfig.PORT
-                ), 0
+                ),
+                0
         );
 
-        AuthService authService = new AuthService();
+        AuthService authService =
+                new AuthService();
 
-        SessionService sessionService = new SessionService();
+        SessionService sessionService =
+                new SessionService();
 
-        SurveyService surveyService = new SurveyService();
+        SurveyService surveyService =
+                new SurveyService();
 
-        QuestionService questionService = new QuestionService();
+        QuestionService questionService =
+                new QuestionService();
 
         PublicSurveyService publicSurveyService =
                 new PublicSurveyService();
+
+        StatisticsService statisticsService =
+                new StatisticsService();
 
         server.createContext(
                 "/",
@@ -108,9 +119,20 @@ public class Main {
                 )
         );
 
+        server.createContext(
+                "/api/statistics/",
+                new StatisticsController(
+                        statisticsService,
+                        sessionService,
+                        authService
+                )
+        );
+
         server.start();
 
-        System.out.println("SurveyHub server started");
+        System.out.println(
+                "SurveyHub server started"
+        );
 
         System.out.println(
                 "http://" + ServerConfig.HOST
