@@ -125,8 +125,7 @@ public class CsvExportService {
                             ),
                             option.optionText(),
                             String.valueOf(option.answerCount()),
-                            String.valueOf(option.percentage())
-                                    .replace('.', ',') + "%",
+                            String.valueOf(option.percentage()) + "%",
                             String.valueOf(question.answeredCount()),
                             String.valueOf(question.skippedCount())
                     );
@@ -145,7 +144,7 @@ public class CsvExportService {
         for (int i = 0; i < values.length; i++) {
 
             if (i > 0) {
-                csv.append(';');
+                csv.append(',');
             }
 
             csv.append(escape(values[i]));

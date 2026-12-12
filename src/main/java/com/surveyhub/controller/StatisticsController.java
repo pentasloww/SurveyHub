@@ -9,9 +9,11 @@ import com.surveyhub.exception.ValidationException;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.StatisticsService;
+import com.surveyhub.service.CsvExportService;
 import com.surveyhub.util.HttpUtils;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Map;
 
@@ -26,6 +28,7 @@ public class StatisticsController implements HttpHandler {
     private final StatisticsService statisticsService;
     private final SessionService sessionService;
     private final AuthService authService;
+    private final CsvExportService csvExportService;
 
     public StatisticsController(
             StatisticsService statisticsService,
@@ -36,6 +39,9 @@ public class StatisticsController implements HttpHandler {
         this.statisticsService = statisticsService;
         this.sessionService = sessionService;
         this.authService = authService;
+
+        this.csvExportService =
+                new CsvExportService(statisticsService);
     }
 
     @Override
@@ -63,19 +69,53 @@ public class StatisticsController implements HttpHandler {
 
             Long userId = requireAuthentication(exchange);
 
-            Long surveyId = extractSurveyId(exchange);
+            String path =
+                    exchange.getRequestURI().getPath();
 
-            SurveyStatistics statistics =
-                    statisticsService.getStatistics(
-                            userId,
-                            surveyId
-                    );
+            if (!path.startsWith(BASE_PATH)) {
 
-            HttpUtils.sendJson(
-                    exchange,
-                    200,
-                    statistics
-            );
+                sendError(exchange, 404, "Not found");
+
+                return;
+            }
+
+            String relativePath =
+                    path.substring(BASE_PATH.length());
+
+            String[] parts =
+                    relativePath.split("/", -1);
+
+            if (parts.length == 1) {
+
+                Long surveyId = parseSurveyId(parts[0]);
+
+                SurveyStatistics statistics =
+                        statisticsService.getStatistics(
+                                userId,
+                                surveyId
+                        );
+
+                HttpUtils.sendJson(
+                        exchange,
+                        200,
+                        statistics
+                );
+
+            } else if (parts.length == 2
+                    && "export".equals(parts[1])) {
+
+                Long surveyId = parseSurveyId(parts[0]);
+
+                exportCsv(
+                        exchange,
+                        userId,
+                        surveyId
+                );
+
+            } else {
+
+                sendError(exchange, 404, "Not found");
+            }
 
         } catch (AuthenticationException e) {
 
@@ -105,6 +145,50 @@ public class StatisticsController implements HttpHandler {
         } finally {
 
             exchange.close();
+        }
+    }
+
+    private void exportCsv(
+            HttpExchange exchange,
+            Long userId,
+            Long surveyId
+    ) throws IOException, SQLException {
+
+        String csv = csvExportService.exportSurvey(
+                userId,
+                surveyId
+        );
+
+        byte[] bytes = csv.getBytes(
+                StandardCharsets.UTF_8
+        );
+
+        String fileName =
+                "survey-" + surveyId + "-results.csv";
+
+        exchange.getResponseHeaders().set(
+                "Content-Type",
+                "text/csv; charset=UTF-8"
+        );
+
+        exchange.getResponseHeaders().set(
+                "Content-Disposition",
+                "attachment; filename=\"" + fileName + "\""
+        );
+
+        exchange.getResponseHeaders().set(
+                "X-Content-Type-Options",
+                "nosniff"
+        );
+
+        exchange.sendResponseHeaders(
+                200,
+                bytes.length
+        );
+
+        try (var output = exchange.getResponseBody()) {
+
+            output.write(bytes);
         }
     }
 
@@ -160,22 +244,7 @@ public class StatisticsController implements HttpHandler {
         return null;
     }
 
-    private Long extractSurveyId(
-            HttpExchange exchange
-    ) {
-
-        String path =
-                exchange.getRequestURI().getPath();
-
-        if (!path.startsWith(BASE_PATH)) {
-
-            throw new SurveyNotFoundException(
-                    "Survey not found"
-            );
-        }
-
-        String value =
-                path.substring(BASE_PATH.length());
+    private Long parseSurveyId(String value) {
 
         try {
 
