@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=180&section=header&text=SurveyHub%20SDD&fontSize=45&fontColor=FFFFFF&animation=fadeIn"/>
+<img alt="SurveyHub SDD — header" width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=180&section=header&text=SurveyHub%20SDD&fontSize=45&fontColor=FFFFFF&animation=fadeIn"/>
 
 # Software Design Document
 
@@ -1291,15 +1291,22 @@ flowchart TD
 Приклад:
 
 ```java
-String sql = "SELECT * FROM users WHERE email = ?";
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
-try (PreparedStatement statement =
-         connection.prepareStatement(sql)) {
+class PreparedStatementExample {
+    static void findUser(Connection connection, String email) throws SQLException {
+        String sql = "SELECT * FROM users WHERE email = ?";
 
-    statement.setString(1, email);
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email);
 
-    try (ResultSet resultSet = statement.executeQuery()) {
-        // Обробка результату
+            try (ResultSet resultSet = statement.executeQuery()) {
+                // Обробка результату
+            }
+        }
     }
 }
 ```
@@ -1656,6 +1663,6 @@ Java Professional · 2026
 
 [README](README.md) • [SDLC](SDLC.md) • [Source Code](https://github.com/pentasloww/SurveyHub)
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=100&section=footer"/>
+<img alt="SurveyHub SDD — footer" width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=100&section=footer"/>
 
 </div>
