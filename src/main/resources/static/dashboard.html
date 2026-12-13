@@ -413,7 +413,7 @@
             </button>
         </section>
 
-        <section class="dashboard-stats">
+        <section class="dashboard-stats" id="survey-overview">
 
             <article class="dashboard-stat">
                 <span>Усього опитувань</span>
@@ -432,7 +432,7 @@
 
         </section>
 
-        <section class="dashboard-panel">
+        <section class="dashboard-panel" id="my-surveys">
 
             <div class="panel-heading">
                 <h2>Мої опитування</h2>
@@ -696,11 +696,27 @@
             dashboardNav.hidden = false;
 
             await loadSurveys();
+            openRequestedDashboardAction();
 
         } catch (error) {
             showError(error.message);
         } finally {
             loadingMessage.hidden = true;
+        }
+    }
+
+    function openRequestedDashboardAction() {
+        const url = new URL(window.location.href);
+
+        if (url.searchParams.get("action") === "create") {
+            url.searchParams.delete("action");
+            window.history.replaceState(null, "", url);
+            openCreateDialog();
+            return;
+        }
+
+        if (url.hash === "#my-surveys" || url.hash === "#survey-overview") {
+            document.getElementById(url.hash.slice(1)).scrollIntoView({block: "start"});
         }
     }
 

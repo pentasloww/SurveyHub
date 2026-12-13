@@ -25,6 +25,9 @@
         </nav>
 
         <nav id="userNavigation" class="home-navigation" hidden>
+            <a data-icon="list" href="/static/dashboard.html" class="nav-link">
+                Особистий кабінет
+            </a>
             <span id="currentUsername" class="current-username"></span>
 
             <button id="logoutButton" class="nav-button" data-icon="logout">
@@ -66,6 +69,15 @@
 
         <div id="userActions" class="hero-actions" hidden>
             <p id="welcomeMessage"></p>
+            <a data-icon="plus" href="/static/dashboard.html?action=create" class="primary-button">
+                Створити опитування
+            </a>
+            <a data-icon="list" href="/static/dashboard.html#my-surveys" class="secondary-button">
+                Мої опитування
+            </a>
+            <a data-icon="chart" href="/static/dashboard.html#survey-overview" class="secondary-button">
+                Загальна статистика
+            </a>
         </div>
 
         <div class="hero-note">
@@ -219,6 +231,11 @@
     const logoutButton = document.getElementById("logoutButton");
 
     async function checkAuthentication() {
+        guestNavigation.hidden = false;
+        guestActions.hidden = false;
+        userNavigation.hidden = true;
+        userActions.hidden = true;
+
         try {
             const response = await fetch("/api/auth/me", {
                 credentials: "same-origin",
@@ -271,6 +288,12 @@
     });
 
     checkAuthentication();
+
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) {
+            checkAuthentication();
+        }
+    });
 </script>
 
 </body>

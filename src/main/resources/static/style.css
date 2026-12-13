@@ -813,3 +813,21 @@ button:focus-visible {
 .delete-dialog .delete-confirm { background: #b91c1c; color: white; }
 .delete-dialog .delete-confirm:hover:not(:disabled) { background: #991b1b; }
 @media(max-width: 480px) { .delete-dialog { padding: 22px; } .delete-dialog .dialog-actions button { flex: 1 1 100%; } }
+
+
+/* Authenticated home shortcuts */
+#userActions #welcomeMessage {
+    flex-basis: 100%;
+    width: 100%;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+#userNavigation .current-username {
+    overflow-wrap: anywhere;
+}
+
+#my-surveys,
+#survey-overview {
+    scroll-margin-top: 24px;
+}
