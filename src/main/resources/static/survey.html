@@ -330,6 +330,8 @@
             }
         }
 
+        .question-audio { margin: 16px 0 20px; }
+        .question-audio audio { width: 100%; display: block; }
     </style>
 </head>
 
@@ -528,6 +530,38 @@
             .catch(showImageError);
     }
 
+    function renderQuestionAudio(card, question) {
+        const container = document.createElement("div");
+        container.className = "question-audio";
+        container.hidden = true;
+        card.appendChild(container);
+        const url = `/api/public/question-audio/${encodeURIComponent(token)}/${encodeURIComponent(question.id)}`;
+        function showAudioError() {
+            const message = document.createElement("p");
+            message.className = "question-image-error";
+            message.textContent = "Не вдалося відтворити аудіо. Оновіть сторінку, щоб спробувати ще раз.";
+            container.replaceChildren(message);
+            container.hidden = false;
+        }
+        fetch(url, {cache: "no-store", credentials: "same-origin"})
+            .then(async response => {
+                if (response.status === 404) return;
+                if (!response.ok) throw new Error("Audio request failed");
+                const blob = await response.blob();
+                if (!["audio/mpeg", "audio/wav", "audio/ogg"].includes(blob.type)) throw new Error("Invalid audio response");
+                if (!container.isConnected) return;
+                const player = document.createElement("audio");
+                player.controls = true;
+                player.preload = "metadata";
+                player.setAttribute("aria-label", "Аудіо до запитання");
+                const objectUrl = URL.createObjectURL(blob);
+                player.addEventListener("error", () => { URL.revokeObjectURL(objectUrl); showAudioError(); }, {once: true});
+                container.appendChild(player);
+                player.src = objectUrl;
+                container.hidden = false;
+            }).catch(showAudioError);
+    }
+
     function renderQuestions() {
 
         $("questionsList").replaceChildren();
@@ -560,6 +594,7 @@
 
             card.appendChild(title);
             renderQuestionImage(card, question);
+            renderQuestionAudio(card, question);
 
             const hint = document.createElement("p");
 
@@ -834,6 +869,7 @@
                 );
 
                 submitted = true;
+                document.querySelectorAll("audio").forEach(player => player.pause());
 
                 $("surveyContent").hidden = true;
 
