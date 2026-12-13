@@ -2,6 +2,7 @@ package com.surveyhub.repository;
 
 import com.surveyhub.config.DatabaseConnection;
 import com.surveyhub.model.Survey;
+import com.surveyhub.model.SurveyMode;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,8 +17,8 @@ public class SurveyRepository {
     public Survey save(Survey survey) throws SQLException {
         String sql = """
                 INSERT INTO surveys
-                (user_id, title, description, share_token, published)
-                VALUES (?, ?, ?, ?, ?)
+                (user_id, title, description, share_token, published, survey_mode)
+                VALUES (?, ?, ?, ?, ?, ?)
                 RETURNING id, created_at
                 """;
 
@@ -29,6 +30,7 @@ public class SurveyRepository {
             statement.setString(3, survey.getDescription());
             statement.setString(4, survey.getShareToken());
             statement.setBoolean(5, survey.isPublished());
+            statement.setString(6, survey.getSurveyMode().name());
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -47,7 +49,7 @@ public class SurveyRepository {
     public List<Survey> findByUserId(Long userId) throws SQLException {
         String sql = """
                 SELECT id, user_id, title, description,
-                       share_token, published, created_at
+                       share_token, published, created_at, survey_mode
                 FROM surveys
                 WHERE user_id = ?
                 ORDER BY created_at DESC, id DESC
@@ -73,7 +75,7 @@ public class SurveyRepository {
     public Optional<Survey> findById(Long id) throws SQLException {
         String sql = """
                 SELECT id, user_id, title, description,
-                       share_token, published, created_at
+                       share_token, published, created_at, survey_mode
                 FROM surveys
                 WHERE id = ?
                 """;
@@ -98,7 +100,7 @@ public class SurveyRepository {
 
         String sql = """
                 SELECT id, user_id, title, description,
-                       share_token, published, created_at
+                       share_token, published, created_at, survey_mode
                 FROM surveys
                 WHERE share_token = ?
                 """;
@@ -185,6 +187,7 @@ public class SurveyRepository {
         survey.setDescription(resultSet.getString("description"));
         survey.setShareToken(resultSet.getString("share_token"));
         survey.setPublished(resultSet.getBoolean("published"));
+        survey.setSurveyMode(SurveyMode.valueOf(resultSet.getString("survey_mode")));
         survey.setCreatedAt(
                 resultSet.getTimestamp("created_at")
                         .toLocalDateTime()

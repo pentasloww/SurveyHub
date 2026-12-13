@@ -18,8 +18,8 @@ public class QuestionOptionRepository {
 
         String sql = """
                 INSERT INTO question_options
-                (question_id, option_text, position)
-                VALUES (?, ?, ?)
+                (question_id, option_text, position, is_correct)
+                VALUES (?, ?, ?, ?)
                 RETURNING id
                 """;
 
@@ -31,6 +31,7 @@ public class QuestionOptionRepository {
             statement.setLong(1, option.getQuestionId());
             statement.setString(2, option.getOptionText());
             statement.setInt(3, option.getPosition());
+            statement.setBoolean(4, option.isCorrect());
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -46,7 +47,7 @@ public class QuestionOptionRepository {
             throws SQLException {
 
         String sql = """
-                SELECT id, question_id, option_text, position
+                SELECT id, question_id, option_text, position, is_correct
                 FROM question_options
                 WHERE question_id = ?
                 ORDER BY position ASC
@@ -75,7 +76,7 @@ public class QuestionOptionRepository {
             throws SQLException {
 
         String sql = """
-                SELECT id, question_id, option_text, position
+                SELECT id, question_id, option_text, position, is_correct
                 FROM question_options
                 WHERE id = ?
                 """;
@@ -102,7 +103,7 @@ public class QuestionOptionRepository {
 
         String sql = """
                 UPDATE question_options
-                SET option_text = ?
+                SET option_text = ?, is_correct = ?
                 WHERE id = ? AND question_id = ?
                 """;
 
@@ -112,8 +113,9 @@ public class QuestionOptionRepository {
                      connection.prepareStatement(sql)) {
 
             statement.setString(1, option.getOptionText());
-            statement.setLong(2, option.getId());
-            statement.setLong(3, option.getQuestionId());
+            statement.setBoolean(2, option.isCorrect());
+            statement.setLong(3, option.getId());
+            statement.setLong(4, option.getQuestionId());
 
             return statement.executeUpdate() > 0;
         }
@@ -148,6 +150,7 @@ public class QuestionOptionRepository {
         option.setQuestionId(resultSet.getLong("question_id"));
         option.setOptionText(resultSet.getString("option_text"));
         option.setPosition(resultSet.getInt("position"));
+        option.setCorrect(resultSet.getBoolean("is_correct"));
 
         return option;
     }

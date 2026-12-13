@@ -18,8 +18,8 @@ public class QuestionRepository {
         String sql = """
                 INSERT INTO questions
                 (survey_id, question_text, question_type,
-                 required, position)
-                VALUES (?, ?, ?, ?, ?)
+                 required, position, points, explanation)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """;
 
@@ -34,6 +34,8 @@ public class QuestionRepository {
                     question.getQuestionType().name());
             statement.setBoolean(4, question.isRequired());
             statement.setInt(5, question.getPosition());
+            statement.setInt(6, question.getPoints());
+            statement.setString(7, question.getExplanation());
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
@@ -50,7 +52,7 @@ public class QuestionRepository {
 
         String sql = """
                 SELECT id, survey_id, question_text,
-                       question_type, required, position
+                       question_type, required, position, points, explanation
                 FROM questions
                 WHERE survey_id = ?
                 ORDER BY position ASC
@@ -80,7 +82,7 @@ public class QuestionRepository {
 
         String sql = """
                 SELECT id, survey_id, question_text,
-                       question_type, required, position
+                       question_type, required, position, points, explanation
                 FROM questions
                 WHERE id = ?
                 """;
@@ -109,7 +111,9 @@ public class QuestionRepository {
                 UPDATE questions
                 SET question_text = ?,
                     question_type = ?,
-                    required = ?
+                    required = ?,
+                    points = ?,
+                    explanation = ?
                 WHERE id = ? AND survey_id = ?
                 """;
 
@@ -122,8 +126,10 @@ public class QuestionRepository {
             statement.setString(2,
                     question.getQuestionType().name());
             statement.setBoolean(3, question.isRequired());
-            statement.setLong(4, question.getId());
-            statement.setLong(5, question.getSurveyId());
+            statement.setInt(4, question.getPoints());
+            statement.setString(5, question.getExplanation());
+            statement.setLong(6, question.getId());
+            statement.setLong(7, question.getSurveyId());
 
             return statement.executeUpdate() > 0;
         }
@@ -166,6 +172,8 @@ public class QuestionRepository {
         );
         question.setRequired(resultSet.getBoolean("required"));
         question.setPosition(resultSet.getInt("position"));
+        question.setPoints(resultSet.getInt("points"));
+        question.setExplanation(resultSet.getString("explanation"));
 
         return question;
     }
