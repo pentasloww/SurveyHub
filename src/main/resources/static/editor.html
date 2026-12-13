@@ -460,6 +460,10 @@
         .pdf-download:hover { background: #e0e7ff; }
         .pdf-download:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
         @media (max-width: 600px) { .pdf-download { width: 100%; text-align: center; } }
+        .test-settings { padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+        .option-row .correct-choice { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; font-size: 12px; color: #15803d; }
+        .option-row .correct-choice input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #15803d; }
+        .correct-preview { border-color: #86efac; }
     </style>
 </head>
 
@@ -728,6 +732,17 @@
 
                 </div>
 
+                <section id="testSettings" class="field test-settings" hidden>
+                    <div class="field">
+                        <label for="questionPoints">Бали за правильну відповідь</label>
+                        <input type="number" id="questionPoints" min="1" max="100" step="1" value="1" disabled>
+                    </div>
+                    <div class="field">
+                        <label for="questionExplanation">Пояснення (після завершення тесту)</label>
+                        <textarea id="questionExplanation" maxlength="2000" disabled placeholder="Чому ця відповідь правильна?"></textarea>
+                    </div>
+                    <p class="image-muted">Позначте правильні варіанти вище. За кілька відповідей бали нараховуються лише за повністю правильний набір.</p>
+                </section>
                 <label class="checkbox-row">
                     <input type="checkbox" id="required" checked>
                     Обов'язкове запитання
@@ -1823,8 +1838,11 @@
         return `<svg viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`;
     }
 
+    function isTestMode() { return survey?.surveyMode === "TEST"; }
+
     function typeChoices() {
-        return Array.from($("typeMenu").querySelectorAll("[role=option]"));
+        return Array.from($("typeMenu").querySelectorAll("[role=option]"))
+            .filter(choice => !choice.hidden);
     }
 
     function syncTypePicker() {
@@ -1835,7 +1853,8 @@
         $("selectedTypeName").textContent = details.name;
         $("selectedTypeDescription").textContent = details.description;
         $("typeTrigger").disabled = busy;
-        for (const choice of typeChoices()) {
+        for (const choice of $("typeMenu").querySelectorAll("[role=option]")) {
+            choice.hidden = isTestMode() && ["TEXT", "RATING"].includes(choice.dataset.type);
             choice.setAttribute("aria-selected", String(choice.dataset.type === value));
             choice.disabled = busy;
         }
@@ -1941,6 +1960,12 @@
 
     function translateError(message) {
         const translations = {
+            "Tests support only choice questions": "Для тестів доступні лише запитання з вибором відповіді.",
+            "Points must be between 1 and 100": "Вкажіть від 1 до 100 балів.",
+            "Explanation is too long": "Пояснення занадто довге.",
+            "Select at least one correct answer": "Позначте хоча б одну правильну відповідь.",
+            "Select exactly one correct answer": "Позначте рівно одну правильну відповідь.",
+            "Invalid correct answer index": "Некоректний вибір правильних відповідей.",
             "Invalid file name": "Некоректна назва файлу.",
             "PDF file is empty": "PDF-документ порожній.",
             "PDF exceeds 10 MB": "Розмір PDF перевищує 10 МБ.",
@@ -2071,9 +2096,8 @@
         $("surveyDescription").textContent =
             survey.description || "Опис відсутній.";
 
-        $("surveyStatus").textContent = survey.published
-            ? "● Опубліковано"
-            : "● Чернетка";
+        $("surveyStatus").textContent = (isTestMode() ? "Тестування · " : "Опитування · ")
+            + (survey.published ? "● Опубліковано" : "● Чернетка");
 
         $("publishButton").dataset.icon = survey.published ? "unpublish" : "publish";
         $("publishButton").textContent = survey.published
@@ -2205,6 +2229,13 @@
             type.textContent = types[question.questionType];
 
             card.appendChild(type);
+            if (isTestMode()) {
+                const points = document.createElement("span");
+                points.className = "question-type";
+                points.style.marginLeft = "8px";
+                points.textContent = `${question.points} бал.`;
+                card.appendChild(points);
+            }
 
             if (question.required) {
                 const required = document.createElement("span");
@@ -2276,11 +2307,22 @@
                     const text = document.createElement("span");
                     text.textContent = option.optionText;
 
+                    if (isTestMode() && option.isCorrect === true) {
+                        symbol.textContent = "✓";
+                        preview.classList.add("correct-preview");
+                        symbol.style.color = "#15803d";
+                    }
                     preview.append(symbol, text);
                     card.appendChild(preview);
                 }
             }
 
+            if (isTestMode() && question.explanation) {
+                const explanation = document.createElement("p");
+                explanation.className = "subtitle";
+                explanation.textContent = "Пояснення: " + question.explanation;
+                card.appendChild(explanation);
+            }
             if (canEdit()) {
 
                 const actions = document.createElement("div");
@@ -2306,7 +2348,7 @@
         });
     }
 
-    function addOption(value = "") {
+    function addOption(value = "", correct = false) {
 
         if ($("optionsList").children.length >= 20) {
             return;
@@ -2334,7 +2376,23 @@
 
         removeButton.setAttribute("aria-label", "Видалити варіант");
 
-        row.append(input, removeButton);
+        const correctLabel = document.createElement("label");
+        correctLabel.className = "correct-choice";
+        correctLabel.hidden = !isTestMode();
+        const correctInput = document.createElement("input");
+        correctInput.type = "checkbox";
+        correctInput.className = "correct-input";
+        correctInput.checked = correct;
+        correctInput.setAttribute("aria-label", "Правильна відповідь");
+        correctInput.addEventListener("change", () => {
+            if (correctInput.checked && $("questionType").value === "SINGLE_CHOICE") {
+                for (const other of $("optionsList").querySelectorAll(".correct-input")) {
+                    if (other !== correctInput) other.checked = false;
+                }
+            }
+        });
+        correctLabel.append(correctInput, document.createTextNode("Правильна"));
+        row.append(input, correctLabel, removeButton);
 
         $("optionsList").appendChild(row);
 
@@ -2355,7 +2413,13 @@
 
     function updateQuestionType() {
 
+        if (isTestMode() && !["SINGLE_CHOICE", "MULTIPLE_CHOICE"].includes($("questionType").value)) {
+            $("questionType").value = "SINGLE_CHOICE";
+        }
         const type = $("questionType").value;
+        $("testSettings").hidden = !isTestMode();
+        $("questionPoints").disabled = !isTestMode() || busy;
+        $("questionExplanation").disabled = !isTestMode() || busy;
 
         const isText = type === "TEXT";
         const isRating = type === "RATING";
@@ -2374,7 +2438,12 @@
         }
 
         for (const input of $("optionsList").querySelectorAll("input")) {
-            input.disabled = !hasOptions || busy;
+            input.disabled = !hasOptions || busy || (input.classList.contains("correct-input") && !isTestMode());
+        }
+        for (const label of $("optionsList").querySelectorAll(".correct-choice")) label.hidden = !isTestMode();
+        if (isTestMode() && type === "SINGLE_CHOICE") {
+            const checked = [...$("optionsList").querySelectorAll(".correct-input:checked")];
+            checked.slice(1).forEach(input => input.checked = false);
         }
 
         updateOptionButtons();
@@ -2427,11 +2496,13 @@
                 }
             } else {
                 for (const option of question.options || []) {
-                    addOption(option.optionText);
+                    addOption(option.optionText, option.isCorrect === true);
                 }
             }
         }
 
+        $("questionPoints").value = question?.points ?? 1;
+        $("questionExplanation").value = question?.explanation ?? "";
         updateQuestionType();
 
         $("questionFormPanel").hidden = false;
@@ -2519,7 +2590,7 @@
         } else if (questionType !== "TEXT") {
 
             options = Array.from(
-                $("optionsList").querySelectorAll("input")
+                $("optionsList").querySelectorAll("input[type=text]")
             ).map(input => input.value.trim());
         }
 
@@ -2530,6 +2601,18 @@
             options
         };
 
+        if (isTestMode()) {
+            body.points = $("questionPoints").valueAsNumber;
+            body.explanation = $("questionExplanation").value.trim();
+            body.correctOptionIndexes = Array.from($("optionsList").children)
+                .flatMap((row, index) => row.querySelector(".correct-input").checked ? [index] : []);
+            if (!Number.isInteger(body.points) || body.points < 1 || body.points > 100 ||
+                !body.correctOptionIndexes.length || (questionType === "SINGLE_CHOICE" && body.correctOptionIndexes.length !== 1)) {
+                $("formError").textContent = "Вкажіть від 1 до 100 балів та позначте правильні відповіді.";
+                $("formError").hidden = false;
+                return;
+            }
+        }
         const isEditing = editingId !== null;
 
         const url = isEditing
