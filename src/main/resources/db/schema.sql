@@ -80,3 +80,11 @@ CREATE TABLE IF NOT EXISTS question_images (
 
     CHECK (octet_length(image_data) BETWEEN 1 AND 5242880)
     );
+
+CREATE TABLE IF NOT EXISTS question_audio (
+    question_id BIGINT PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+    file_name VARCHAR(255) NOT NULL,
+    content_type VARCHAR(100) NOT NULL CHECK (content_type IN ('audio/mpeg', 'audio/wav', 'audio/ogg')),
+    audio_data BYTEA NOT NULL CHECK (octet_length(audio_data) BETWEEN 1 AND 10485760),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
