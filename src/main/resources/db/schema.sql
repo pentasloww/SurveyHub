@@ -60,3 +60,23 @@ CREATE TABLE IF NOT EXISTS answers (
 (option_id IS NULL AND answer_text IS NOT NULL)
     )
     );
+CREATE TABLE IF NOT EXISTS question_images (
+                                               question_id BIGINT PRIMARY KEY
+                                               REFERENCES questions(id) ON DELETE CASCADE,
+
+    file_name VARCHAR(255) NOT NULL,
+
+    content_type VARCHAR(100) NOT NULL,
+
+    image_data BYTEA NOT NULL,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CHECK (content_type IN (
+           'image/jpeg',
+           'image/png',
+           'image/webp'
+                           )),
+
+    CHECK (octet_length(image_data) BETWEEN 1 AND 5242880)
+    );

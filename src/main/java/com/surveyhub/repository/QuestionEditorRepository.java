@@ -163,7 +163,7 @@ public class QuestionEditorRepository {
         }
     }
 
-    private void checkEditable(
+    public void checkEditable(
             Connection connection,
             Long userId,
             Long surveyId) throws SQLException {

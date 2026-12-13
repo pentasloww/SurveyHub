@@ -11,12 +11,14 @@ import com.surveyhub.controller.SurveyController;
 import com.surveyhub.controller.QuestionController;
 import com.surveyhub.controller.PublicSurveyController;
 import com.surveyhub.controller.StatisticsController;
+import com.surveyhub.controller.QuestionImageController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.SurveyService;
 import com.surveyhub.service.QuestionService;
 import com.surveyhub.service.PublicSurveyService;
 import com.surveyhub.service.StatisticsService;
+import com.surveyhub.service.QuestionImageService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -70,6 +72,16 @@ public class Main {
 
         StatisticsService statisticsService =
                 new StatisticsService();
+
+        QuestionImageService questionImageService =
+                new QuestionImageService();
+
+        QuestionImageController imageController =
+                new QuestionImageController(
+                        questionImageService,
+                        sessionService,
+                        authService
+                );
 
         server.createContext(
                 "/",
@@ -126,6 +138,16 @@ public class Main {
                         sessionService,
                         authService
                 )
+        );
+
+        server.createContext(
+                "/api/question-images/",
+                imageController
+        );
+
+        server.createContext(
+                "/api/public/question-images/",
+                imageController
         );
 
         server.start();
