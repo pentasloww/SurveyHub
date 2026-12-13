@@ -6,6 +6,7 @@ import com.surveyhub.dto.SurveyResponse;
 import com.surveyhub.exception.ValidationException;
 import com.surveyhub.exception.SurveyNotFoundException;
 import com.surveyhub.model.Survey;
+import com.surveyhub.model.SurveyMode;
 import com.surveyhub.repository.QuestionRepository;
 import com.surveyhub.repository.ResponseRepository;
 import com.surveyhub.repository.SurveyRepository;
@@ -65,6 +66,9 @@ public class SurveyService {
 
         validateUserId(userId);
         SurveyValidator.validateCreation(request);
+        if (request.getSurveyMode() == null) {
+            throw new ValidationException("Invalid survey mode");
+        }
 
         Survey survey = new Survey();
 
@@ -75,6 +79,7 @@ public class SurveyService {
 
         survey.setShareToken(generateShareToken());
         survey.setPublished(false);
+        survey.setSurveyMode(request.getSurveyMode());
 
         Survey savedSurvey = surveyRepository.save(survey);
 
@@ -173,6 +178,10 @@ public class SurveyService {
 
         Survey survey = findOwnedSurvey(userId, surveyId);
 
+        // Temporary guard until authenticated test submission is implemented.
+        if (survey.getSurveyMode() == SurveyMode.TEST) {
+            throw new ValidationException("Test publishing is not enabled yet");
+        }
         if (questionRepository.findBySurveyId(surveyId).isEmpty()) {
             throw new ValidationException(
                     "Cannot publish a survey without questions");

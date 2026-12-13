@@ -79,7 +79,8 @@ public class PublicSurveyService {
         return new PublicSurveyResponse(
                 survey.getTitle(),
                 survey.getDescription(),
-                questionResponses
+                questionResponses,
+                survey.getSurveyMode()
         );
     }
 }

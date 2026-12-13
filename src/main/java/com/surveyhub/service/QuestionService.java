@@ -176,7 +176,7 @@ public class QuestionService {
     private QuestionResponse toResponse(
             Question question) throws SQLException {
 
-        return QuestionResponse.fromQuestion(
+        return QuestionResponse.fromOwnedQuestion(
                 question,
                 optionRepository.findByQuestionId(
                         question.getId())
