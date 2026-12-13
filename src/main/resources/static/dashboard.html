@@ -374,6 +374,11 @@
                 padding: 18px;
             }
         }
+        #surveyMode { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; color: #1e293b; font: inherit; }
+        .history-entry { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .history-entry strong { overflow-wrap: anywhere; }
+        .history-entry p { margin: 5px 0 0; color: #64748b; font-size: 13px; }
+        #testHistory { margin-top: 22px; }
     </style>
 </head>
 <body>
@@ -488,6 +493,13 @@
 
         </section>
 
+        <section class="dashboard-panel" id="testHistory">
+            <div class="panel-heading">
+                <h2>Історія пройдених тестів</h2>
+                <button type="button" class="dashboard-button button-secondary" id="refreshHistory">Оновити</button>
+            </div>
+            <div id="testHistoryList" role="status">Завантаження...</div>
+        </section>
     </div>
 
 </main>
@@ -501,6 +513,13 @@
     </p>
 
     <form id="surveyForm" class="survey-form">
+        <div class="form-group">
+            <label for="surveyMode">Тип</label>
+            <select id="surveyMode">
+                <option value="SURVEY">Опитування — збір думок</option>
+                <option value="TEST">Тестування — перевірка знань</option>
+            </select>
+        </div>
 
         <div class="form-group">
             <label for="surveyTitle">Назва опитування *</label>
@@ -719,6 +738,7 @@
             dashboardNav.hidden = false;
 
             await loadSurveys();
+            loadTestHistory();
             openRequestedDashboardAction();
 
         } catch (error) {
@@ -727,6 +747,36 @@
             loadingMessage.hidden = true;
         }
     }
+
+    async function loadTestHistory() {
+        const list = document.getElementById("testHistoryList");
+        const refresh = document.getElementById("refreshHistory");
+        refresh.disabled = true;
+        try {
+            const history = await apiRequest("/api/public/surveys/test-history");
+            if (!Array.isArray(history)) throw new Error("Некоректна історія тестів.");
+            list.replaceChildren();
+            if (!history.length) list.textContent = "Ви ще не проходили тестів.";
+            for (const item of history) {
+                const card = document.createElement("article");
+                card.className = "history-entry";
+                const details = document.createElement("div");
+                const title = document.createElement("strong");
+                title.textContent = item.title;
+                const score = document.createElement("p");
+                score.textContent = `${item.earnedPoints} / ${item.maxPoints} балів · ${formatDate(item.submittedAt)}`;
+                details.append(title, score);
+                const link = document.createElement("a");
+                link.className = "dashboard-button button-secondary";
+                link.href = `/static/survey.html?token=${encodeURIComponent(item.shareToken)}&result=1`;
+                link.textContent = "Результат";
+                card.append(details, link);
+                list.appendChild(card);
+            }
+        } catch (error) { list.textContent = "Не вдалося завантажити історію: " + error.message; }
+        finally { refresh.disabled = false; }
+    }
+    document.getElementById("refreshHistory").addEventListener("click", loadTestHistory);
 
     function openRequestedDashboardAction() {
         const url = new URL(window.location.href);
@@ -873,9 +923,8 @@
             ? "survey-status status-published"
             : "survey-status status-draft";
 
-        status.textContent = survey.published
-            ? "Опубліковано"
-            : "Чернетка";
+        status.textContent = (survey.surveyMode === "TEST" ? "Тест · " : "Опитування · ")
+            + (survey.published ? "Опубліковано" : "Чернетка");
 
         const date = document.createElement("span");
         date.className = "survey-date";
@@ -1003,6 +1052,7 @@
         editingSurveyId = null;
 
         surveyForm.reset();
+        document.getElementById("surveyMode").disabled = false;
         formError.hidden = true;
 
         dialogTitle.textContent = "Нове опитування";
@@ -1015,6 +1065,8 @@
     function openEditDialog(survey) {
 
         editingSurveyId = survey.id;
+        document.getElementById("surveyMode").value = survey.surveyMode || "SURVEY";
+        document.getElementById("surveyMode").disabled = true;
 
         formError.hidden = true;
 
@@ -1064,7 +1116,8 @@
                     },
                     body: JSON.stringify({
                         title,
-                        description
+                        description,
+                        ...(!isEditing ? {surveyMode: document.getElementById("surveyMode").value} : {})
                     })
                 }
             );
