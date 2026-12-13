@@ -344,6 +344,21 @@
         .youtube-box a { color: #4f46e5; font-weight: 600; overflow-wrap: anywhere; }
         .youtube-load { border: 0; border-radius: 8px; background: #4f46e5; color: white;
             cursor: pointer; padding: 10px 14px; font: inherit; font-weight: 600; margin: 0 12px 8px 0; }
+
+        /* PDF attachments */
+        .pdf-attachment { display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+            padding: 14px; margin: 14px 0; border: 1px solid #e2e8f0;
+            border-radius: 12px; background: #f8fafc; text-align: left; }
+        .pdf-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px;
+            border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 13px; font-weight: 700; }
+        .pdf-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .pdf-name { display: block; color: #1e293b; font-weight: 600; }
+        .pdf-size { display: block; font-size: 13px; color: #64748b; margin-top: 4px; }
+        .pdf-download { display: inline-block; text-decoration: none; color: #4f46e5;
+            background: #eef2ff; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+        .pdf-download:hover { background: #e0e7ff; }
+        .pdf-download:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        @media (max-width: 600px) { .pdf-download { width: 100%; text-align: center; } }
     </style>
 </head>
 
@@ -651,10 +666,72 @@
                 if (!isYoutubeId(result.videoId)) throw new Error();
                 if (container.isConnected && !submitted) renderYoutubePlayer(container, result.videoId);
             }).catch(() => {
-                if (!container.isConnected || submitted) return;
-                container.textContent = "Не вдалося завантажити відео YouTube.";
-                container.hidden = false;
-            });
+            if (!container.isConnected || submitted) return;
+            container.textContent = "Не вдалося завантажити відео YouTube.";
+            container.hidden = false;
+        });
+    }
+
+    function formatPdfSize(size) {
+        if (size < 1024) return `${size} Б`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} КБ`;
+        return `${(size / (1024 * 1024)).toFixed(2)} МБ`;
+    }
+
+    async function fetchPdfInfo(url) {
+        const response = await fetch(url, {method: "HEAD", cache: "no-store", credentials: "same-origin"});
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error("Не вдалося отримати інформацію про PDF.");
+        const encodedName = response.headers.get("X-File-Name");
+        const size = Number(response.headers.get("Content-Length"));
+        if (!encodedName || !Number.isSafeInteger(size) || size < 1 || size > 10 * 1024 * 1024
+            || response.headers.get("Content-Type") !== "application/pdf") {
+            throw new Error("Некоректна інформація про PDF.");
+        }
+        return {name: decodeURIComponent(encodedName), size};
+    }
+
+    function fillPdfAttachment(container, info, url = null) {
+        container.replaceChildren();
+        const icon = document.createElement("span");
+        icon.className = "pdf-icon";
+        icon.textContent = "PDF";
+        icon.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("div");
+        copy.className = "pdf-copy";
+        const name = document.createElement("span");
+        name.className = "pdf-name";
+        name.textContent = info.name;
+        const size = document.createElement("span");
+        size.className = "pdf-size";
+        size.textContent = `PDF · ${formatPdfSize(info.size)}`;
+        copy.append(name, size);
+        container.append(icon, copy);
+        if (url) {
+            const link = document.createElement("a");
+            link.className = "pdf-download";
+            link.href = url;
+            link.download = info.name;
+            link.textContent = "Завантажити PDF";
+            container.appendChild(link);
+        }
+    }
+
+    function renderQuestionPdf(card, question) {
+        const container = document.createElement("div");
+        container.className = "pdf-attachment";
+        container.hidden = true;
+        card.appendChild(container);
+        const url = `/api/public/question-pdf/${encodeURIComponent(token)}/${encodeURIComponent(question.id)}`;
+        fetchPdfInfo(url).then(info => {
+            if (!info || !container.isConnected || submitted) return;
+            fillPdfAttachment(container, info, url);
+            container.hidden = false;
+        }).catch(() => {
+            if (!container.isConnected || submitted) return;
+            container.textContent = "Не вдалося завантажити інформацію про PDF.";
+            container.hidden = false;
+        });
     }
 
     function renderQuestions() {
@@ -692,6 +769,7 @@
             renderQuestionAudio(card, question);
             renderQuestionVideo(card, question);
             renderQuestionYoutube(card, question);
+            renderQuestionPdf(card, question);
 
             const hint = document.createElement("p");
 

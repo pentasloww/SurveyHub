@@ -445,6 +445,21 @@
         .youtube-box a { color: #4f46e5; font-weight: 600; overflow-wrap: anywhere; }
         .youtube-load { border: 0; border-radius: 8px; background: #4f46e5; color: white;
             cursor: pointer; padding: 10px 14px; font: inherit; font-weight: 600; margin: 0 12px 8px 0; }
+
+        /* PDF attachments */
+        .pdf-attachment { display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+            padding: 14px; margin: 14px 0; border: 1px solid #e2e8f0;
+            border-radius: 12px; background: #f8fafc; text-align: left; }
+        .pdf-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px;
+            border-radius: 10px; background: #fee2e2; color: #b91c1c; font-size: 13px; font-weight: 700; }
+        .pdf-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .pdf-name { display: block; color: #1e293b; font-weight: 600; }
+        .pdf-size { display: block; font-size: 13px; color: #64748b; margin-top: 4px; }
+        .pdf-download { display: inline-block; text-decoration: none; color: #4f46e5;
+            background: #eef2ff; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+        .pdf-download:hover { background: #e0e7ff; }
+        .pdf-download:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+        @media (max-width: 600px) { .pdf-download { width: 100%; text-align: center; } }
     </style>
 </head>
 
@@ -607,6 +622,35 @@
                     <div id="youtubePreview" class="youtube-box" hidden></div>
                     <p id="youtubeNote" class="image-muted image-note" role="status"></p>
                     <p id="youtubeError" class="image-error" role="alert" hidden></p>
+                </section>
+
+                <section class="field image-settings" aria-labelledby="pdfHeading">
+                    <div class="image-heading">
+                        <h3 id="pdfHeading">PDF-документ до запитання</h3>
+                        <span class="image-muted">Необов'язково</span>
+                    </div>
+                    <input type="file" id="questionPdfFile" accept="application/pdf,.pdf" hidden>
+                    <div class="image-drop" id="pdfDrop" aria-disabled="false">
+                        <span class="image-drop-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6zM14 2v5h5M9 12h6M9 16h6"/></svg>
+                        </span>
+                        <strong>Перетягніть PDF-документ сюди</strong>
+                        <p class="image-muted">або виберіть файл із комп'ютера</p>
+                        <button type="button" id="choosePdfButton" class="btn">Обрати PDF</button>
+                        <div class="image-muted">PDF · до 10 МБ</div>
+                    </div>
+                    <div id="pdfFrame" class="image-frame" hidden>
+                        <div id="pdfInfo" class="pdf-attachment"></div>
+                        <div class="image-actions">
+                            <button type="button" id="replacePdfButton" class="btn secondary">Замінити</button>
+                            <button type="button" id="removePdfButton" class="btn danger">Видалити</button>
+                        </div>
+                    </div>
+                    <div class="image-actions" id="undoPdfActions" hidden>
+                        <button type="button" class="btn secondary" id="undoPdfButton">Відновити збережений PDF</button>
+                    </div>
+                    <p id="pdfNote" class="image-muted image-note" role="status"></p>
+                    <p id="pdfError" class="image-error" role="alert" hidden></p>
                 </section>
 
                 <div class="field">
@@ -809,14 +853,14 @@
         $("undoImageActions").hidden = !(storedUrl && imageAction !== "keep");
         $("imageNote").textContent = imageLoading ? "Завантаження зображення..."
             : imageAction === "upload" ? "Зображення буде завантажено після збереження запитання."
-            : imageAction === "delete" ? "Зображення буде видалено після збереження запитання."
-            : imageLoadFailed ? "Не вдалося перевірити попереднє зображення. Без заміни воно залишиться без змін."
-            : "";
+                : imageAction === "delete" ? "Зображення буде видалено після збереження запитання."
+                    : imageLoadFailed ? "Не вдалося перевірити попереднє зображення. Без заміни воно залишиться без змін."
+                        : "";
         for (const id of ["questionImageFile", "chooseImageButton", "replaceImageButton", "removeImageButton", "undoImageButton"]) {
             $(id).disabled = disabled;
         }
         $("imageDrop").setAttribute("aria-disabled", String(disabled));
-        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading;
+        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading;
     }
 
     async function loadFormImage(questionId) {
@@ -1026,14 +1070,14 @@
         $("undoAudioActions").hidden = !(storedAudioUrl && audioAction !== "keep");
         $("audioNote").textContent = audioLoading ? "Завантаження аудіо..."
             : audioAction === "upload" ? "Аудіо буде завантажено після збереження запитання."
-            : audioAction === "delete" ? "Аудіо буде видалено після збереження запитання."
-            : audioLoadFailed ? "Не вдалося перевірити попереднє аудіо. Без заміни воно залишиться без змін."
-            : "";
+                : audioAction === "delete" ? "Аудіо буде видалено після збереження запитання."
+                    : audioLoadFailed ? "Не вдалося перевірити попереднє аудіо. Без заміни воно залишиться без змін."
+                        : "";
         for (const id of ["questionAudioFile", "chooseAudioButton", "replaceAudioButton", "removeAudioButton", "undoAudioButton"]) {
             $(id).disabled = disabled;
         }
         $("audioDrop").setAttribute("aria-disabled", String(disabled));
-        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading;
+        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading;
     }
 
     async function loadFormAudio(questionId) {
@@ -1237,14 +1281,14 @@
         $("undoVideoActions").hidden = !(storedVideoUrl && videoAction !== "keep");
         $("videoNote").textContent = videoLoading ? "Завантаження відео..."
             : videoAction === "upload" ? "Відео буде завантажено після збереження запитання."
-            : videoAction === "delete" ? "Відео буде видалено після збереження запитання."
-            : videoLoadFailed ? "Не вдалося перевірити попереднє відео. Без заміни воно залишиться без змін."
-            : "";
+                : videoAction === "delete" ? "Відео буде видалено після збереження запитання."
+                    : videoLoadFailed ? "Не вдалося перевірити попереднє відео. Без заміни воно залишиться без змін."
+                        : "";
         for (const id of ["questionVideoFile", "chooseVideoButton", "replaceVideoButton", "removeVideoButton", "undoVideoButton"]) {
             $(id).disabled = disabled;
         }
         $("videoDrop").setAttribute("aria-disabled", String(disabled));
-        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading;
+        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading;
     }
 
     async function loadFormVideo(questionId) {
@@ -1384,6 +1428,214 @@
         });
     }
 
+    function formatPdfSize(size) {
+        if (size < 1024) return `${size} Б`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} КБ`;
+        return `${(size / (1024 * 1024)).toFixed(2)} МБ`;
+    }
+
+    async function fetchPdfInfo(url) {
+        const response = await fetch(url, {method: "HEAD", cache: "no-store", credentials: "same-origin"});
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error("Не вдалося отримати інформацію про PDF.");
+        const encodedName = response.headers.get("X-File-Name");
+        const size = Number(response.headers.get("Content-Length"));
+        if (!encodedName || !Number.isSafeInteger(size) || size < 1 || size > 10 * 1024 * 1024
+            || response.headers.get("Content-Type") !== "application/pdf") {
+            throw new Error("Некоректна інформація про PDF.");
+        }
+        return {name: decodeURIComponent(encodedName), size};
+    }
+
+    function fillPdfAttachment(container, info, url = null) {
+        container.replaceChildren();
+        const icon = document.createElement("span");
+        icon.className = "pdf-icon";
+        icon.textContent = "PDF";
+        icon.setAttribute("aria-hidden", "true");
+        const copy = document.createElement("div");
+        copy.className = "pdf-copy";
+        const name = document.createElement("span");
+        name.className = "pdf-name";
+        name.textContent = info.name;
+        const size = document.createElement("span");
+        size.className = "pdf-size";
+        size.textContent = `PDF · ${formatPdfSize(info.size)}`;
+        copy.append(name, size);
+        container.append(icon, copy);
+        if (url) {
+            const link = document.createElement("a");
+            link.className = "pdf-download";
+            link.href = url;
+            link.download = info.name;
+            link.textContent = "Завантажити PDF";
+            container.appendChild(link);
+        }
+    }
+
+    const MAX_PDF_SIZE = 10 * 1024 * 1024;
+    let pendingPdf = null;
+    let storedPdf = null;
+    let pdfAction = "keep";
+    let pdfLoading = false;
+    let pdfLoadFailed = false;
+    let pdfVersion = 0;
+
+    function pdfEndpoint(questionId) {
+        return `/api/question-pdf/${encodeURIComponent(surveyId)}/${encodeURIComponent(questionId)}`;
+    }
+
+    function showPdfError(message = "") {
+        $("pdfError").textContent = message;
+        $("pdfError").hidden = !message;
+    }
+
+    function resetPdfForm() {
+        pdfVersion++;
+        pendingPdf = null;
+        storedPdf = null;
+        pdfAction = "keep";
+        pdfLoading = false;
+        pdfLoadFailed = false;
+        $("questionPdfFile").value = "";
+        showPdfError();
+        updatePdfForm();
+    }
+
+    function updatePdfForm() {
+        const info = pdfAction === "upload" ? pendingPdf : pdfAction === "keep" ? storedPdf : null;
+        const disabled = busy || pdfLoading;
+        $("pdfFrame").hidden = !info;
+        $("pdfDrop").hidden = Boolean(info);
+        $("pdfInfo").replaceChildren();
+        if (info) fillPdfAttachment($("pdfInfo"), info,
+            pdfAction === "keep" && editingId !== null ? pdfEndpoint(editingId) : null);
+        $("undoPdfActions").hidden = !(storedPdf && pdfAction !== "keep");
+        $("pdfNote").textContent = pdfLoading ? "Перевірка PDF..."
+            : pdfAction === "upload" ? "PDF буде завантажено після збереження запитання."
+                : pdfAction === "delete" ? "PDF буде видалено після збереження запитання."
+                    : pdfLoadFailed ? "Не вдалося перевірити попередній PDF. Без заміни він залишиться без змін."
+                        : "";
+        for (const id of ["questionPdfFile", "choosePdfButton", "replacePdfButton", "removePdfButton", "undoPdfButton"]) {
+            $(id).disabled = disabled;
+        }
+        $("pdfDrop").setAttribute("aria-disabled", String(disabled));
+        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading;
+    }
+
+    async function loadFormPdf(questionId) {
+        const version = pdfVersion;
+        pdfLoading = true;
+        updatePdfForm();
+        try {
+            const info = await fetchPdfInfo(pdfEndpoint(questionId));
+            if (version !== pdfVersion) return;
+            storedPdf = info;
+        } catch (error) {
+            if (version === pdfVersion) pdfLoadFailed = true;
+        } finally {
+            if (version === pdfVersion) {
+                pdfLoading = false;
+                updatePdfForm();
+            }
+        }
+    }
+
+    function choosePdf(file) {
+        if (busy || pdfLoading || !file) return;
+        if (!file.name.toLowerCase().endsWith(".pdf") ||
+            !["application/pdf", "application/octet-stream", ""].includes(file.type)) {
+            showPdfError("Доступні лише PDF-документи.");
+            return;
+        }
+        if (!file.size || file.size > MAX_PDF_SIZE) {
+            showPdfError("Розмір PDF має бути від 1 байта до 10 МБ.");
+            return;
+        }
+        if (!file.name.trim() || file.name.length > 255 || /[\x00-\x1f\x7f-\x9f\\/]/.test(file.name)) {
+            showPdfError("Некоректна назва файлу.");
+            return;
+        }
+        pendingPdf = file;
+        pdfAction = "upload";
+        showPdfError();
+        updatePdfForm();
+    }
+
+    async function saveQuestionPdf(questionId) {
+        if (pdfAction === "keep") return;
+        const upload = pdfAction === "upload";
+        const response = await fetch(pdfEndpoint(questionId), {
+            method: upload ? "PUT" : "DELETE",
+            credentials: "same-origin", cache: "no-store",
+            ...(upload ? {
+                headers: {"Content-Type": "application/pdf", "X-File-Name": encodeURIComponent(pendingPdf.name)},
+                body: pendingPdf
+            } : {})
+        });
+        if (response.status === 401) {
+            window.location.replace("/static/login.html");
+            throw new Error("Потрібна автентифікація.");
+        }
+        if (!response.ok) {
+            const result = await response.json().catch(() => ({}));
+            throw new Error(translateError(result.error || "Не вдалося зберегти PDF."));
+        }
+        storedPdf = upload ? {name: pendingPdf.name, size: pendingPdf.size} : null;
+        pendingPdf = null;
+        pdfAction = "keep";
+        pdfLoadFailed = false;
+        showPdfError();
+        updatePdfForm();
+    }
+
+    function setupPdfPicker() {
+        const input = $("questionPdfFile");
+        const drop = $("pdfDrop");
+        for (const id of ["choosePdfButton", "replacePdfButton"]) {
+            $(id).addEventListener("click", () => {
+                if (!busy && !pdfLoading) input.click();
+            });
+        }
+        input.addEventListener("change", () => {
+            choosePdf(input.files[0]);
+            input.value = "";
+        });
+        $("removePdfButton").addEventListener("click", () => {
+            if (busy || pdfLoading) return;
+            pendingPdf = null;
+            pdfAction = storedPdf ? "delete" : "keep";
+            showPdfError();
+            updatePdfForm();
+        });
+        $("undoPdfButton").addEventListener("click", () => {
+            if (busy || pdfLoading) return;
+            pendingPdf = null;
+            pdfAction = "keep";
+            showPdfError();
+            updatePdfForm();
+        });
+        for (const name of ["dragenter", "dragover"]) {
+            drop.addEventListener(name, event => {
+                event.preventDefault();
+                if (!busy && !pdfLoading) drop.classList.add("drag-over");
+            });
+        }
+        drop.addEventListener("dragleave", event => {
+            if (!drop.contains(event.relatedTarget)) drop.classList.remove("drag-over");
+        });
+        drop.addEventListener("drop", event => {
+            event.preventDefault();
+            drop.classList.remove("drag-over");
+            if (busy || pdfLoading) return;
+            if (event.dataTransfer.files.length !== 1) {
+                showPdfError("Оберіть один PDF-документ.");
+                return;
+            }
+            choosePdf(event.dataTransfer.files[0]);
+        });
+    }
+
     function isYoutubeId(id) {
         return typeof id === "string" && /^[A-Za-z0-9_-]{11}$/.test(id);
     }
@@ -1437,7 +1689,7 @@
                 if (url.pathname === "/watch") id = url.searchParams.get("v");
                 else if (parts.length === 2 && ["shorts", "embed", "live"].includes(parts[0])) id = parts[1];
             } else if (["youtube-nocookie.com", "www.youtube-nocookie.com"].includes(host)
-                    && parts.length === 2 && parts[0] === "embed") id = parts[1];
+                && parts.length === 2 && parts[0] === "embed") id = parts[1];
             return isYoutubeId(id) ? id : null;
         } catch (error) { return null; }
     }
@@ -1456,7 +1708,7 @@
         const disabled = busy || youtubeLoading;
         for (const id of ["youtubeUrl", "youtubePreviewButton", "youtubeClearButton"]) $(id).disabled = disabled;
         $("youtubePreviewButton").disabled = disabled || !$("youtubeUrl").value.trim();
-        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading;
+        $("saveButton").disabled = busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading;
     }
 
     function resetYoutubeForm() {
@@ -1690,6 +1942,11 @@
     function translateError(message) {
         const translations = {
             "Invalid file name": "Некоректна назва файлу.",
+            "PDF file is empty": "PDF-документ порожній.",
+            "PDF exceeds 10 MB": "Розмір PDF перевищує 10 МБ.",
+            "Only PDF files are allowed": "Доступні лише PDF-документи.",
+            "Unsupported PDF format": "Непідтримуваний формат PDF.",
+            "Invalid PDF file": "Некоректний PDF-документ.",
             "Video is empty": "Відеофайл порожній.",
             "Video exceeds 25 MB": "Розмір відео перевищує 25 МБ.",
             "Unsupported video format": "Непідтримуваний формат відео.",
@@ -1907,10 +2164,27 @@
                 if (!isYoutubeId(result.videoId)) throw new Error();
                 if (card.isConnected) renderYoutubePlayer(container, result.videoId);
             }).catch(() => {
-                if (!card.isConnected) return;
-                container.textContent = "Не вдалося завантажити посилання YouTube.";
-                container.hidden = false;
-            });
+            if (!card.isConnected) return;
+            container.textContent = "Не вдалося завантажити посилання YouTube.";
+            container.hidden = false;
+        });
+    }
+
+    function renderQuestionPdf(card, question) {
+        const container = document.createElement("div");
+        container.className = "pdf-attachment";
+        container.hidden = true;
+        card.appendChild(container);
+        const url = pdfEndpoint(question.id);
+        fetchPdfInfo(url).then(info => {
+            if (!info || !container.isConnected) return;
+            fillPdfAttachment(container, info, url);
+            container.hidden = false;
+        }).catch(() => {
+            if (!container.isConnected) return;
+            container.textContent = "Не вдалося завантажити інформацію про PDF.";
+            container.hidden = false;
+        });
     }
 
     function renderQuestions() {
@@ -1960,6 +2234,7 @@
             renderQuestionAudio(card, question);
             renderQuestionVideo(card, question);
             renderQuestionYoutube(card, question);
+            renderQuestionPdf(card, question);
 
             if (question.questionType === "TEXT") {
 
@@ -2121,6 +2396,7 @@
         resetAudioForm();
         resetVideoForm();
         resetYoutubeForm();
+        resetPdfForm();
         $("formError").hidden = true;
         $("optionsList").replaceChildren();
 
@@ -2166,7 +2442,7 @@
         });
 
         $("questionText").focus();
-        if (question) { loadFormImage(question.id); loadFormAudio(question.id); loadFormVideo(question.id); loadFormYoutube(question.id); }
+        if (question) { loadFormImage(question.id); loadFormAudio(question.id); loadFormVideo(question.id); loadFormYoutube(question.id); loadFormPdf(question.id); }
     }
 
     function closeForm() {
@@ -2175,6 +2451,7 @@
         resetAudioForm();
         resetVideoForm();
         resetYoutubeForm();
+        resetPdfForm();
         closeTypeMenu();
         $("questionFormPanel").hidden = true;
         $("formError").hidden = true;
@@ -2198,13 +2475,14 @@
         updateAudioForm();
         updateVideoForm();
         updateYoutubeForm();
+        updatePdfForm();
     }
 
     $("questionForm").addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        if (busy || imageLoading || audioLoading || videoLoading || youtubeLoading || !canEdit()) {
+        if (busy || imageLoading || audioLoading || videoLoading || youtubeLoading || pdfLoading || !canEdit()) {
             return;
         }
 
@@ -2272,6 +2550,7 @@
                 await saveQuestionAudio(editingId);
                 await saveQuestionVideo(editingId);
                 await saveQuestionYoutube(editingId);
+                await saveQuestionPdf(editingId);
             } catch (error) {
                 try { await loadEditor(); } catch (refreshError) { /* retain form */ }
                 $("formError").textContent = "Запитання збережено, але не всі зміни вкладень збережено. " + error.message + " Спробуйте ще раз або скасуйте редагування.";
@@ -2436,6 +2715,7 @@
     setupAudioPicker();
     setupVideoPicker();
     setupYoutubePicker();
+    setupPdfPicker();
     for (const id of ["ratingMin", "ratingMax"]) {
         $(id).addEventListener("input", updateRatingPreview);
     }
