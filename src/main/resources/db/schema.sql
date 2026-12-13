@@ -101,3 +101,17 @@ CREATE TABLE IF NOT EXISTS question_youtube (
     question_id BIGINT PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
     video_id VARCHAR(11) NOT NULL CHECK (video_id ~ '^[A-Za-z0-9_-]{11}$')
 );
+CREATE TABLE IF NOT EXISTS question_pdf (
+                                            question_id BIGINT PRIMARY KEY
+                                            REFERENCES questions(id) ON DELETE CASCADE,
+
+    file_name VARCHAR(255) NOT NULL,
+
+    pdf_data BYTEA NOT NULL,
+
+    created_at TIMESTAMP NOT NULL
+    DEFAULT CURRENT_TIMESTAMP,
+
+    CHECK (octet_length(pdf_data)
+    BETWEEN 1 AND 10485760)
+    );
