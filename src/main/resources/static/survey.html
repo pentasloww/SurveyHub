@@ -359,6 +359,14 @@
         .pdf-download:hover { background: #e0e7ff; }
         .pdf-download:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
         @media (max-width: 600px) { .pdf-download { width: 100%; text-align: center; } }
+        .test-score { font-size: 36px; font-weight: 700; color: #4f46e5; margin: 15px 0; }
+        .result-item { border: 1px solid #e2e8f0; border-left: 4px solid #dc2626; border-radius: 10px; padding: 16px; margin: 12px 0; overflow-wrap: anywhere; }
+        .result-item.correct { border-left-color: #16a34a; }
+        .result-item h3 { margin: 0 0 10px; font-size: 17px; }
+        .result-item p { margin: 8px 0; white-space: pre-wrap; }
+        .result-correct { color: #15803d; }
+        .result-incorrect { color: #b91c1c; }
+        #testLoginPanel .home-link { margin: 5px; }
     </style>
 </head>
 
@@ -377,11 +385,31 @@
          role="alert"
          hidden></div>
 
+    <section id="testLoginPanel" class="panel" hidden>
+        <h2>Увійдіть, щоб пройти тест</h2>
+        <p class="description">Для тестування потрібен обліковий запис. Це дозволяє зберегти результат і не проходити тест повторно.</p>
+        <a class="home-link" href="/static/login.html" target="_blank" rel="noopener">Увійти в новій вкладці</a>
+        <a class="home-link" href="/static/register.html" target="_blank" rel="noopener">Реєстрація</a>
+        <button type="button" class="submit-button" id="retryLogin">Я вже увійшов — продовжити</button>
+    </section>
+    <section id="testResultPanel" hidden>
+        <section class="panel intro">
+            <h1>Результат тестування</h1>
+            <p id="resultTitle" class="description"></p>
+            <div id="testScore" class="test-score"></div>
+            <p id="testSummary" class="description"></p>
+            <a href="/static/dashboard.html#testHistory" class="home-link">До особистого кабінету</a>
+        </section>
+        <section class="panel">
+            <h2>Робота над помилками</h2>
+            <div id="testReview"></div>
+        </section>
+    </section>
     <div id="surveyContent" hidden>
 
         <section class="panel intro">
 
-            <span class="anonymous-label">
+            <span class="anonymous-label" id="surveyModeLabel">
                 Анонімне опитування
             </span>
 
@@ -452,6 +480,10 @@
     ).get("token");
 
     let questions = [];
+    let testMode = false;
+    let testTitle = "";
+    const resultOnly = new URLSearchParams(window.location.search).get("result") === "1";
+    $("retryLogin").addEventListener("click", () => location.reload());
     let submitting = false;
     let submitted = false;
 
@@ -463,6 +495,9 @@
     function translateError(message) {
 
         const translations = {
+            "Authentication required": "Увійдіть у свій обліковий запис.",
+            "Test already completed": "Ви вже проходили цей тест.",
+            "Test result not found": "Результат тесту не знайдено.",
             "Survey not found":
                 "Опитування не знайдено або воно недоступне.",
 
@@ -498,11 +533,10 @@
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                translateError(
-                    data.error || "Не вдалося виконати запит."
-                )
-            );
+            const error = new Error(translateError(data.error || "Не вдалося виконати запит."));
+            error.status = response.status;
+            error.code = data.error;
+            throw error;
         }
 
         return data;
@@ -765,6 +799,12 @@
             }
 
             card.appendChild(title);
+            if (testMode) {
+                const points = document.createElement("p");
+                points.className = "hint";
+                points.textContent = `Бали за правильну відповідь: ${question.points}`;
+                card.appendChild(points);
+            }
             renderQuestionImage(card, question);
             renderQuestionAudio(card, question);
             renderQuestionVideo(card, question);
@@ -994,6 +1034,55 @@
         return true;
     }
 
+    function stopMedia() {
+        document.querySelectorAll("audio, video").forEach(player => {
+            player.pause();
+            if (player.dataset.objectUrl) {
+                URL.revokeObjectURL(player.dataset.objectUrl);
+                player.removeAttribute("src");
+                player.load();
+            }
+        });
+        document.querySelectorAll(".youtube-box iframe").forEach(frame => frame.remove());
+    }
+
+    function renderTestResult(result) {
+        submitted = true;
+        stopMedia();
+        $("surveyContent").hidden = true;
+        $("testLoginPanel").hidden = true;
+        $("errorMessage").hidden = true;
+        $("resultTitle").textContent = testTitle;
+        const percent = result.maxPoints > 0 ? Math.round(100 * result.earnedPoints / result.maxPoints) : 0;
+        $("testScore").textContent = `${result.earnedPoints} / ${result.maxPoints} балів (${percent}%)`;
+        const items = result.questions || [];
+        const correctCount = items.filter(item => item.correct).length;
+        $("testSummary").textContent = `Правильних відповідей: ${correctCount} з ${items.length}. Повторне проходження недоступне.`;
+        const review = $("testReview");
+        review.replaceChildren();
+        function appendLine(card, text, className = "") {
+            const line = document.createElement("p");
+            line.className = className;
+            line.textContent = text;
+            card.appendChild(line);
+        }
+        for (const [index, item] of items.entries()) {
+            const card = document.createElement("article");
+            card.className = "result-item" + (item.correct ? " correct" : "");
+            const title = document.createElement("h3");
+            title.textContent = `${index + 1}. ${item.questionText}`;
+            card.appendChild(title);
+            appendLine(card, `${item.correct ? "✓ Правильно" : "✗ Неправильно"} · ${item.earnedPoints} / ${item.maxPoints} бал.`, item.correct ? "result-correct" : "result-incorrect");
+            appendLine(card, "Ваша відповідь: " + (item.selectedOptions || []).join(", "));
+            if (!item.selectedOptions?.length) card.lastChild.textContent = "Ваша відповідь: не надана";
+            appendLine(card, "Правильна відповідь: " + (item.correctOptions || []).join(", "), "result-correct");
+            if (item.explanation) appendLine(card, "Пояснення: " + item.explanation, "description");
+            review.appendChild(card);
+        }
+        $("testResultPanel").hidden = false;
+        window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
     $("surveyForm").addEventListener(
         "submit",
         async event => {
@@ -1028,8 +1117,8 @@
 
             try {
 
-                await apiRequest(
-                    `/api/public/surveys/${token}/submit`,
+                const result = await apiRequest(
+                    `/api/public/surveys/${token}/${testMode ? "test-submit" : "submit"}`,
                     {
                         method: "POST",
 
@@ -1043,6 +1132,10 @@
                     }
                 );
 
+                if (testMode) {
+                    renderTestResult(result);
+                    return;
+                }
                 submitted = true;
                 document.querySelectorAll("audio, video").forEach(player => {
                     player.pause();
@@ -1064,8 +1157,13 @@
                 });
 
             } catch (error) {
-
-                showError(error.message);
+                if (testMode && error.code === "Test already completed") {
+                    try { renderTestResult(await apiRequest(`/api/public/surveys/${token}/result`)); return; }
+                    catch (resultError) { showError(resultError.message); }
+                } else if (testMode && error.status === 401) {
+                    $("testLoginPanel").hidden = false;
+                    showError("Сесія завершилася. Увійдіть і перезавантажте сторінку, щоб продовжити.");
+                } else showError(error.message);
 
                 window.scrollTo({
                     top: 0,
@@ -1080,8 +1178,7 @@
 
                     $("submitButton").disabled = false;
 
-                    $("submitButton").textContent =
-                        "Надіслати відповіді";
+                    $("submitButton").textContent = testMode ? "Завершити тест" : "Надіслати відповіді";
 
                     controls.forEach(control => {
                         control.disabled = false;
@@ -1102,9 +1199,31 @@
                 );
             }
 
+            if (resultOnly) {
+                try { renderTestResult(await apiRequest(`/api/public/surveys/${token}/result`)); }
+                catch (error) {
+                    if (error.status === 401) $("testLoginPanel").hidden = false;
+                    else throw error;
+                }
+                return;
+            }
             const survey = await apiRequest(
                 `/api/public/surveys/${token}`
             );
+            testMode = survey.surveyMode === "TEST";
+            testTitle = survey.title;
+            if (testMode) {
+                $("surveyModeLabel").textContent = "Тестування · одна спроба";
+                $("submitButton").textContent = "Завершити тест";
+                try {
+                    const result = await apiRequest(`/api/public/surveys/${token}/result`);
+                    renderTestResult(result);
+                    return;
+                } catch (error) {
+                    if (error.status === 401) { $("testLoginPanel").hidden = false; return; }
+                    if (error.status !== 404 || error.code !== "Test result not found") throw error;
+                }
+            }
 
             $("surveyTitle").textContent = survey.title;
 
