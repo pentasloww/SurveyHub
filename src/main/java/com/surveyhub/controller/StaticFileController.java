@@ -23,7 +23,7 @@ public class StaticFileController implements HttpHandler {
 
         String path = exchange.getRequestURI().getPath();
 
-        if (!path.matches("/static/[a-zA-Z0-9_-]+\\.(html|css|js)")) {
+        if (!path.matches("/static/[a-zA-Z0-9_-]+\\.(html|css|js|svg)")) {
             HttpUtils.sendResponse(exchange, 404,
                     "File not found", "text/plain");
             return;
@@ -64,6 +64,10 @@ public class StaticFileController implements HttpHandler {
 
         if (path.endsWith(".js")) {
             return "application/javascript";
+        }
+
+        if (path.endsWith(".svg")) {
+            return "image/svg+xml";
         }
 
         return "text/plain";
