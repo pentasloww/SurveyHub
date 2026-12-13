@@ -11,6 +11,7 @@ public class Survey {
     private String shareToken;
     private boolean published;
     private LocalDateTime createdAt;
+    private SurveyMode surveyMode = SurveyMode.SURVEY;
 
     public Survey() {
     }
@@ -18,6 +19,16 @@ public class Survey {
     public Survey(Long id, Long userId, String title,
                   String description, String shareToken,
                   boolean published, LocalDateTime createdAt) {
+
+        this(id, userId, title, description, shareToken,
+                published, createdAt, SurveyMode.SURVEY);
+    }
+
+    public Survey(Long id, Long userId, String title,
+                  String description, String shareToken,
+                  boolean published, LocalDateTime createdAt,
+                  SurveyMode surveyMode) {
+
         this.id = id;
         this.userId = userId;
         this.title = title;
@@ -25,6 +36,7 @@ public class Survey {
         this.shareToken = shareToken;
         this.published = published;
         this.createdAt = createdAt;
+        this.surveyMode = surveyMode;
     }
 
     public Long getId() {
@@ -81,5 +93,13 @@ public class Survey {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public SurveyMode getSurveyMode() {
+        return surveyMode;
+    }
+
+    public void setSurveyMode(SurveyMode surveyMode) {
+        this.surveyMode = surveyMode;
     }
 }

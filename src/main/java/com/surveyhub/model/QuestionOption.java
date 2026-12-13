@@ -6,16 +6,26 @@ public class QuestionOption {
     private Long questionId;
     private String optionText;
     private int position;
+    private boolean isCorrect;
 
     public QuestionOption() {
     }
 
     public QuestionOption(Long id, Long questionId,
                           String optionText, int position) {
+
+        this(id, questionId, optionText, position, false);
+    }
+
+    public QuestionOption(Long id, Long questionId,
+                          String optionText, int position,
+                          boolean isCorrect) {
+
         this.id = id;
         this.questionId = questionId;
         this.optionText = optionText;
         this.position = position;
+        this.isCorrect = isCorrect;
     }
 
     public Long getId() {
@@ -48,5 +58,13 @@ public class QuestionOption {
 
     public void setPosition(int position) {
         this.position = position;
+    }
+
+    public boolean isCorrect() {
+        return isCorrect;
+    }
+
+    public void setCorrect(boolean correct) {
+        this.isCorrect = correct;
     }
 }

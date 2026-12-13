@@ -1,4 +1,7 @@
 package com.surveyhub.model;
 
-public class SurveyMode {
+public enum SurveyMode {
+
+    SURVEY,
+    TEST
 }
