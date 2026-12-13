@@ -133,7 +133,9 @@ public class Main {
         server.createContext(
                 "/api/public/surveys/",
                 new PublicSurveyController(
-                        publicSurveyService
+                        publicSurveyService,
+                        sessionService,
+                        authService
                 )
         );
 
