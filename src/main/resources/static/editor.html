@@ -160,6 +160,23 @@
             overflow-wrap: anywhere;
         }
 
+        .rating-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .rating-preview span {
+            min-width: 44px;
+            padding: 12px;
+            text-align: center;
+            background: #eef2ff;
+            color: #4f46e5;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
         .option-symbol {
             color: #64748b;
             flex-shrink: 0;
@@ -336,9 +353,32 @@
                         <option value="TEXT">
                             Текстова відповідь
                         </option>
+                        <option value="RATING">
+                            Числова шкала
+                        </option>
                     </select>
                 </div>
+                <div id="ratingSection" class="field" hidden>
 
+                    <label for="ratingMin">Мінімальна оцінка</label>
+
+                    <input type="number"
+                           id="ratingMin"
+                           min="1"
+                           max="19"
+                           value="1"
+                           disabled>
+
+                    <label for="ratingMax">Максимальна оцінка</label>
+
+                    <input type="number"
+                           id="ratingMax"
+                           min="2"
+                           max="20"
+                           value="5"
+                           disabled>
+
+                </div>
                 <div id="optionsSection" class="field">
 
                     <label>Варіанти відповіді</label>
@@ -406,7 +446,8 @@
     const types = {
         SINGLE_CHOICE: "Один варіант",
         MULTIPLE_CHOICE: "Декілька варіантів",
-        TEXT: "Текстова відповідь"
+        TEXT: "Текстова відповідь",
+        RATING: "Числова шкала"
     };
 
     let survey = null;
@@ -436,6 +477,14 @@
                 "Варіант відповіді занадто довгий.",
             "Duplicate options are not allowed":
                 "Варіанти відповіді не повинні повторюватися.",
+            "Rating options must be integers":
+                "Оцінки повинні бути цілими числами.",
+            "Rating must be between 1 and 20":
+                "Оцінки повинні бути в межах від 1 до 20.",
+            "Invalid rating format":
+                "Некоректний формат оцінки.",
+            "Rating values must be consecutive":
+                "Оцінки повинні йти послідовно, без пропусків.",
             "Published survey cannot be edited":
                 "Спочатку зніміть опитування з публікації.",
             "Survey with responses cannot be edited":
@@ -589,6 +638,19 @@
 
                 card.appendChild(preview);
 
+            } else if (question.questionType === "RATING") {
+
+                const scale = document.createElement("div");
+                scale.className = "rating-preview";
+
+                for (const option of question.options || []) {
+                    const item = document.createElement("span");
+                    item.textContent = option.optionText;
+                    scale.appendChild(item);
+                }
+
+                card.appendChild(scale);
+
             } else {
 
                 for (const option of question.options || []) {
@@ -675,30 +737,42 @@
     function updateOptionButtons() {
 
         const rows = $("optionsList").children;
+        const disabled = busy || $("optionsSection").hidden;
 
         for (const row of rows) {
-            row.querySelector("button").disabled = rows.length <= 2;
+            row.querySelector("button").disabled = disabled || rows.length <= 2;
         }
 
-        $("addOptionButton").disabled = rows.length >= 20;
+        $("addOptionButton").disabled = disabled || rows.length >= 20;
     }
 
     function updateQuestionType() {
 
-        const isText = $("questionType").value === "TEXT";
+        const type = $("questionType").value;
 
-        $("optionsSection").hidden = isText;
+        const isText = type === "TEXT";
+        const isRating = type === "RATING";
+        const hasOptions = !isText && !isRating;
 
-        for (const input of $("optionsList").querySelectorAll("input")) {
-            input.disabled = isText;
-        }
+        $("optionsSection").hidden = !hasOptions;
+        $("ratingSection").hidden = !isRating;
 
-        if (!isText) {
+        $("ratingMin").disabled = !isRating || busy;
+        $("ratingMax").disabled = !isRating || busy;
+
+        if (hasOptions && !busy) {
             while ($("optionsList").children.length < 2) {
                 addOption();
             }
         }
+
+        for (const input of $("optionsList").querySelectorAll("input")) {
+            input.disabled = !hasOptions || busy;
+        }
+
+        updateOptionButtons();
     }
+
 
     function openForm(question = null) {
 
@@ -729,8 +803,18 @@
             : true;
 
         if (question) {
-            for (const option of question.options || []) {
-                addOption(option.optionText);
+            if (question.questionType === "RATING") {
+                const values = (question.options || [])
+                    .map(option => Number(option.optionText));
+
+                if (values.length > 0) {
+                    $("ratingMin").value = Math.min(...values);
+                    $("ratingMax").value = Math.max(...values);
+                }
+            } else {
+                for (const option of question.options || []) {
+                    addOption(option.optionText);
+                }
             }
         }
 
@@ -765,21 +849,7 @@
         $("questionType").disabled = value;
         $("required").disabled = value;
 
-        const isText = $("questionType").value === "TEXT";
-
-        for (const input of $("optionsList").querySelectorAll("input")) {
-            input.disabled = value || isText;
-        }
-
-        updateOptionButtons();
-
-        if (value) {
-            $("addOptionButton").disabled = true;
-
-            for (const button of $("optionsList").querySelectorAll("button")) {
-                button.disabled = true;
-            }
-        }
+        updateQuestionType();
     }
 
     $("questionForm").addEventListener("submit", async event => {
@@ -794,11 +864,36 @@
 
         const questionType = $("questionType").value;
 
-        const options = questionType === "TEXT"
-            ? []
-            : Array.from(
+        let options = [];
+
+        if (questionType === "RATING") {
+
+            const min = $("ratingMin").valueAsNumber;
+            const max = $("ratingMax").valueAsNumber;
+
+            if (!Number.isInteger(min)
+                || !Number.isInteger(max)
+                || min < 1
+                || max > 20
+                || min >= max) {
+
+                $("formError").textContent =
+                    "Вкажіть коректні межі шкали від 1 до 20.";
+
+                $("formError").hidden = false;
+                return;
+            }
+
+            for (let value = min; value <= max; value++) {
+                options.push(String(value));
+            }
+
+        } else if (questionType !== "TEXT") {
+
+            options = Array.from(
                 $("optionsList").querySelectorAll("input")
             ).map(input => input.value.trim());
+        }
 
         const body = {
             questionText: $("questionText").value.trim(),
