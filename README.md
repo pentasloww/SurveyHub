@@ -2,7 +2,7 @@
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:312E81,50:6366F1,100:8B5CF6&height=230&section=header&text=SurveyHub&fontSize=75&fontColor=FFFFFF&animation=fadeIn&fontAlignY=38&desc=Create.%20Share.%20Analyze.&descAlignY=62&descSize=20"/>
 
-### Платформа для створення та аналізу онлайн-опитувань
+### Платформа для створення та аналізу онлайн-опитувань і тестів
 
 *Від запитання до результату — в одному застосунку.*
 
@@ -10,7 +10,8 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
-![Tests](https://img.shields.io/badge/Tests-222%2F222-22C55E?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-289%2F289-22C55E?style=flat-square)
+![Version](https://img.shields.io/badge/Version-2.0.0-6366F1?style=for-the-badge)
 ![Architecture](https://img.shields.io/badge/Architecture-Layered-6366F1?style=flat-square)
 ![Framework](https://img.shields.io/badge/Backend-Pure_Java-8B5CF6?style=flat-square)
 ![Status](https://img.shields.io/badge/Core_Features-Completed-22C55E?style=flat-square)
@@ -28,11 +29,11 @@
 
 ## 📖 Про проєкт
 
-**SurveyHub** — вебзастосунок, призначений для створення, проведення та аналізу онлайн-опитувань.
+**SurveyHub** — вебзастосунок, призначений для створення, проведення та аналізу онлайн-опитувань і тестів.
 
 Платформа дозволяє користувачам самостійно створювати опитування, налаштовувати запитання, поширювати посилання серед респондентів, переглядати статистику та експортувати результати для подальшого аналізу.
 
-Респондентам не потрібно створювати обліковий запис. Для проходження опитування достатньо отримати унікальне посилання.
+Звичайні опитування можна проходити анонімно за посиланням. Для тестування необхідно увійти в обліковий запис, щоб зберегти результат і не допустити повторної спроби з цього акаунта.
 
 Проєкт розроблено в межах навчального курсу **Java Professional**.
 
@@ -44,8 +45,8 @@
 
 | Автоматизовані тести | Таблиці БД | Типи запитань | Основні ролі |
 |:---:|:---:|:---:|:---:|
-| **222** | **6** | **3** | **2** |
-| Успішно пройдено | PostgreSQL | Гнучкий конструктор | Автор і респондент |
+| **289** | **11** | **4** | **2** |
+| Успішно пройдено | PostgreSQL | Гнучкий конструктор | Автор і учасник |
 
 </div>
 
@@ -115,6 +116,30 @@
 | `SINGLE_CHOICE` | Один варіант | Яка ваша улюблена мова програмування? |
 | `MULTIPLE_CHOICE` | Декілька варіантів | Які технології ви використовуєте? |
 | `TEXT` | Довільний текст | Що б ви запропонували покращити? |
+| `RATING` | Налаштовувана шкала в межах 1–20 | Оцініть якість навчання |
+
+
+### 🎓 Режим тестування
+
+У режимі `TEST` підтримуються `SINGLE_CHOICE` та `MULTIPLE_CHOICE`. Кожне запитання має від 1 до 100 балів, необов’язкове пояснення до 2000 символів і щонайменше один правильний варіант; для одиночного вибору правильний варіант рівно один. Бал нараховується лише за точний збіг множини вибраних та правильних ідентифікаторів. Часткові бали не передбачено. Пропущене запитання, якщо пропуск дозволено, дає 0 балів.
+
+`TestGrader` обчислює суму отриманих і максимальних балів та деталі кожного запитання. Відсоток у вебінтерфейсі дорівнює `earnedPoints / maxPoints × 100`. Результат та відповіді зберігаються транзакційно; учасник може переглянути власні відповіді, правильні варіанти та пояснення після надсилання. `PublicSurveyController` перевіряє сесію, а `SubmissionService` і `SubmissionRepository` перевіряють доступ, режим та відповіді, а унікальний частковий індекс у PostgreSQL не допускає повторного запису для тієї самої пари тесту й облікового запису. Це не гарантує ідентифікацію фізичної особи за кількома обліковими записами.
+
+### 📎 Мультимедіа
+
+| Вкладення | Формат | Максимальний розмір | Таблиця |
+|---|---|---:|---|
+| Зображення | JPEG, PNG, WebP | 5 МіБ | `question_images` |
+| Аудіо | MP3, WAV, OGG | 10 МіБ | `question_audio` |
+| Відео | MP4, WebM | 25 МіБ | `question_video` |
+| YouTube | Ідентифікатор відео (11 символів) | — | `question_youtube` |
+| Документ | PDF | 10 МіБ | `question_pdf` |
+
+Файли зберігаються у PostgreSQL як `BYTEA`, а для YouTube зберігається лише ідентифікатор. PDF доступний для скачування. Вкладення прив'язані до запитання; редагування доступне власнику лише до публікації та отримання відповідей. Для файлів перевіряються допустимий формат і розмір; це не антивірусна перевірка. Відтворення YouTube залежить від доступності зовнішнього сервісу.
+
+### 🌗 Оформлення
+
+Світла й темна теми доступні на всіх сторінках. Вибір зберігається у `localStorage` через `theme.js` і не потребує змін у базі даних.
 
 ---
 
@@ -127,6 +152,8 @@ flowchart LR
     C --> D["🔗 Публікація"]
     D --> E["📥 Відповіді"]
     E --> F["📊 Статистика"]
+    E -->|Тест| T["Бали та робота над помилками"]
+    T --> H["Історія тестів"]
     F --> G["📄 CSV"]
 
     classDef primary fill:#6366f1,stroke:#4338ca,color:#fff
@@ -138,7 +165,7 @@ flowchart LR
     class F,G result
 ```
 
-Автор опитування керує його вмістом через особистий кабінет. Після публікації респонденти можуть заповнювати форму за посиланням, а отримані відповіді стають доступними для аналізу власнику опитування.
+Автор опитування керує його вмістом через особистий кабінет. Після публікації респонденти можуть заповнювати форму за посиланням, а отримані відповіді стають доступними для аналізу власнику опитування. Для тестів учасник входить у свій акаунт і після надсилання отримує персональний результат.
 
 ---
 
@@ -256,6 +283,9 @@ SurveyHub/
 │   │           ├── dashboard.html
 │   │           ├── editor.html
 │   │           ├── statistics.html
+│   │           ├── survey.html
+│   │           ├── favicon.svg
+│   │           ├── theme.js
 │   │           └── style.css
 │   │
 │   └── test/
@@ -285,7 +315,10 @@ SurveyHub/
 | `SessionService` | Керування користувацькими сесіями |
 | `SurveyService` | Створення, редагування та публікація опитувань |
 | `QuestionService` | Керування запитаннями |
-| `PublicSurveyService` | Публічний доступ та проходження опитувань |
+| `PublicSurveyService` | Публічне отримання форми без ключа відповідей |
+| `SubmissionService` | Надсилання відповідей, результати та історія тестів |
+| `TestGrader` | Алгоритм оцінювання |
+| Сервіси вкладень | Зображення, аудіо, відео, YouTube, PDF |
 | `StatisticsService` | Отримання статистики |
 | `CsvExportService` | Формування CSV-файлів |
 
@@ -314,7 +347,7 @@ SurveyHub/
 
 ## 🗄 База даних
 
-Для збереження інформації використовується PostgreSQL. Структура бази даних складається із шести взаємопов'язаних таблиць.
+Для збереження інформації використовується PostgreSQL. Структура бази даних складається з 11 взаємопов'язаних таблиць: 6 основних та 5 для вкладень.
 
 ### Entity Relationship Diagram
 
@@ -327,6 +360,12 @@ erDiagram
     RESPONSES ||--o{ ANSWERS : includes
     QUESTIONS ||--o{ ANSWERS : receives
     QUESTION_OPTIONS o|--o{ ANSWERS : selected
+    USERS o|--o{ RESPONSES : participates
+    QUESTIONS ||--o| QUESTION_IMAGES : attaches
+    QUESTIONS ||--o| QUESTION_AUDIO : attaches
+    QUESTIONS ||--o| QUESTION_VIDEO : attaches
+    QUESTIONS ||--o| QUESTION_YOUTUBE : links
+    QUESTIONS ||--o| QUESTION_PDF : attaches
 
     USERS {
         bigint id PK
@@ -343,6 +382,7 @@ erDiagram
         text description
         varchar share_token UK
         boolean published
+        varchar survey_mode
         timestamp created_at
     }
 
@@ -353,6 +393,8 @@ erDiagram
         varchar question_type
         boolean required
         integer position
+        integer points
+        text explanation
     }
 
     QUESTION_OPTIONS {
@@ -360,11 +402,15 @@ erDiagram
         bigint question_id FK
         text option_text
         integer position
+        boolean is_correct
     }
 
     RESPONSES {
         bigint id PK
         bigint survey_id FK
+        bigint participant_user_id FK
+        integer earned_points
+        integer max_points
         timestamp submitted_at
     }
 
@@ -375,6 +421,42 @@ erDiagram
         bigint option_id FK
         text answer_text
     }
+
+    QUESTION_IMAGES {
+        bigint question_id PK, FK
+        varchar file_name
+        varchar content_type
+        bytea image_data
+        timestamp created_at
+    }
+
+    QUESTION_AUDIO {
+        bigint question_id PK, FK
+        varchar file_name
+        varchar content_type
+        bytea audio_data
+        timestamp created_at
+    }
+
+    QUESTION_VIDEO {
+        bigint question_id PK, FK
+        varchar file_name
+        varchar content_type
+        bytea video_data
+        timestamp created_at
+    }
+
+    QUESTION_PDF {
+        bigint question_id PK, FK
+        varchar file_name
+        bytea pdf_data
+        timestamp created_at
+    }
+
+    QUESTION_YOUTUBE {
+        bigint question_id PK, FK
+        varchar video_id
+    }
 ```
 
 ### Принципи організації даних
@@ -384,7 +466,7 @@ erDiagram
 - Обмеження `CHECK` контролюють допустимі значення.
 - Каскадне видалення забезпечує очищення залежних записів.
 - Позиції запитань і варіантів визначають порядок відображення.
-- Відповіді респондентів не прив'язуються до облікових записів.
+- Анонімні опитування не прив'язуються до облікового запису; результати тестів містять `participant_user_id`. Частковий унікальний індекс `uq_responses_survey_participant` обмежує спроби одним записом на акаунт і тест.
 
 Повна SQL-схема доступна у файлі [`schema.sql`](src/main/resources/db/schema.sql).
 
@@ -533,11 +615,27 @@ http://localhost:8080
 
 ### Public Survey API
 
-| Метод | Endpoint | Призначення |
+| Метод | Endpoint | Доступ |
 |---|---|---|
-| `GET` | `/api/public/surveys/{token}` | Отримання опублікованого опитування |
+| GET | `/api/public/surveys/{token}` | Публічне отримання форми без ключа відповідей |
+| POST | `/api/public/surveys/{token}/submit` | Анонімне надсилання звичайного опитування |
+| POST | `/api/public/surveys/{token}/test-submit` | Авторизований учасник тесту |
+| GET | `/api/public/surveys/{token}/result` | Власний результат завершеного тесту |
+| GET | `/api/public/surveys/test-history` | Історія тестів поточного користувача |
 
-Публічний API також підтримує надсилання відповідей без автентифікації респондента.
+`POST /api/surveys` приймає додаткове поле `surveyMode` (`SURVEY` або `TEST`, за замовчуванням `SURVEY`). Режим обирається при створенні. Для запитань тесту `QuestionRequest` приймає `points`, `explanation` та `correctOptionIndexes` (індекси від 0 у масиві `options`). Публічний DTO не розкриває правильні відповіді та пояснення до завершення тесту.
+
+### API вкладень
+
+| Тип | Маршрут власника | Публічний маршрут |
+|---|---|---|
+| Зображення | `/api/question-images/{surveyId}/{questionId}` | `/api/public/question-images/{token}/{questionId}` |
+| Аудіо | `/api/question-audio/{surveyId}/{questionId}` | `/api/public/question-audio/{token}/{questionId}` |
+| Відео | `/api/question-video/{surveyId}/{questionId}` | `/api/public/question-video/{token}/{questionId}` |
+| YouTube | `/api/question-youtube/{surveyId}/{questionId}` | `/api/public/question-youtube/{token}/{questionId}` |
+| PDF | `/api/question-pdf/{surveyId}/{questionId}` | `/api/public/question-pdf/{token}/{questionId}` |
+
+Власник використовує GET, PUT та DELETE для отримання, завантаження (заміни) і видалення вкладень. Публічний доступ до вкладень опублікованих форм здійснюється через GET. Для PDF також підтримується HEAD для отримання метаданих без завантаження вмісту. Бінарні файли передаються окремо від JSON; YouTube використовує JSON.
 
 ### Statistics API
 
@@ -562,7 +660,8 @@ http://localhost:8080
 ```json
 {
   "title": "Опитування студентів",
-  "description": "Дослідження якості навчального процесу"
+  "description": "Дослідження якості навчального процесу",
+  "surveyMode": "SURVEY"
 }
 ```
 
@@ -576,7 +675,8 @@ http://localhost:8080
   "shareToken": "a1b2c3d4e5f678901234567890abcdef",
   "published": false,
   "createdAt": "2026-12-12T12:00:00",
-  "responseCount": 0
+  "responseCount": 0,
+  "surveyMode": "SURVEY"
 }
 ```
 
@@ -647,6 +747,9 @@ http://localhost:8080
 - Кількість голосів за кожен варіант.
 - Відсотковий розподіл відповідей.
 - Текстові відповіді респондентів.
+- Розподіл оцінок числової шкали та розширені показники заповнення.
+
+Для тестів автор бачить загальну статистику відповідей, а учасник — власні бали та історію.
 
 ### Розрахунок відсотків
 
@@ -688,8 +791,8 @@ pie showData
 
 <div align="center">
 
-![Total](https://img.shields.io/badge/Total_Tests-222-6366F1?style=for-the-badge)
-![Passed](https://img.shields.io/badge/Passed-222-22C55E?style=for-the-badge)
+![Total](https://img.shields.io/badge/Total_Tests-289-6366F1?style=for-the-badge)
+![Passed](https://img.shields.io/badge/Passed-289-22C55E?style=for-the-badge)
 ![Failed](https://img.shields.io/badge/Failed-0-22C55E?style=for-the-badge)
 
 ### 100% Test Success Rate
@@ -706,14 +809,17 @@ pie showData
 
 | Показник | Результат |
 |---|---:|
-| Загальна кількість тестів | 222 |
-| Успішно пройдено | 222 |
+| Загальна кількість тестів | 289 |
+| Успішно пройдено | 289 |
 | Провалено | 0 |
+| Помилки / пропущені | 0 / 0 |
 | Успішність | 100% |
-| Час виконання | 54,04 с |
+| Час виконання | 1 хв 5 с |
 | Код завершення | 0 |
 
-Останній комплексний запуск виконано через JUnit в IntelliJ IDEA **12 грудня 2026 року**.
+Останній комплексний запуск виконано командою `mvn clean test` у терміналі IntelliJ IDEA **13 грудня 2026 року**.
+
+Ручна перевірка версії 2.0: створено та опубліковано `Java Basics Test` із двома запитаннями по 5 балів. Одна правильна відповідь та неповний множинний вибір дали 5/10 (50%). Перевірено відображення пояснень, статистики, історії та блокування повторного проходження. Також перевірено роботу PDF та перемикання тем. Це перевірка окремих сценаріїв, а не повний повторний аудит усіх функцій.
 
 ### Стратегія тестування
 
@@ -756,6 +862,8 @@ flowchart TD
 | HTTP API Tests | HTTP-статуси, маршрути, JSON та cookie |
 | Statistics Tests | Підрахунок відповідей, відсотків і пропущених запитань |
 | CSV Export Tests | Формат, кодування, екранування та захист від формул |
+| Media Validator Tests | Допустимі формати, розмір та сигнатури файлів |
+| TestGraderTest | 12 перевірок оцінювання та некоректних налаштувань |
 
 ### Запуск тестів
 
@@ -772,6 +880,7 @@ mvn -Dtest=AuthServiceTest test
 mvn -Dtest=SubmissionValidatorTest test
 mvn -Dtest=StatisticsRepositoryTest test
 mvn -Dtest=CsvExportServiceTest test
+mvn -Dtest=TestGraderTest test
 ```
 
 Також усі тести можна запустити через IntelliJ IDEA, створивши JUnit-конфігурацію для пакета `com.surveyhub`.
@@ -921,7 +1030,10 @@ flowchart LR
 | Опитування | CRUD, конструктор та публікація | ✅ |
 | Frontend | Вебінтерфейс користувача | ✅ |
 | Аналітика | Статистика та CSV | ✅ |
-| Автоматизоване тестування | 222 успішні тести | ✅ |
+| Мультимедіа | 5 видів вкладень | ✅ |
+| Тестування знань | Бали, історія та робота над помилками | ✅ |
+| Теми | Світла і темна | ✅ |
+| Автоматизоване тестування | 289 успішних тестів | ✅ |
 
 ---
 
@@ -941,6 +1053,18 @@ flowchart LR
 - [ ] Додаткові типи запитань.
 - [ ] Фільтрація результатів за періодом.
 - [ ] Розширена візуалізація статистики.
+
+### Roadmap 3.0
+
+- QR-коди для поширення посилань.
+- Українська та англійська локалізація.
+- Експорт у XLSX (Excel).
+- Дублювання та попередній перегляд опитувань.
+- Обмеження за датою та часом.
+- Пошук, фільтрація, сортування та архів.
+- Сповіщення та розширені налаштування облікового запису.
+
+Ці можливості відкладено до версії 3.0. Окрема мобільна версія не входить до плану; наявні адаптивні стилі збережено.
 
 Поточна версія призначена для локального використання та демонстрації в межах навчального курсу. Для публічного розгортання необхідні додаткові заходи безпеки.
 
