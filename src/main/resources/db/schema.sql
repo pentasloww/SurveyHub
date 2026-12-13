@@ -88,3 +88,16 @@ CREATE TABLE IF NOT EXISTS question_audio (
     audio_data BYTEA NOT NULL CHECK (octet_length(audio_data) BETWEEN 1 AND 10485760),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS question_video (
+    question_id BIGINT PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+    file_name VARCHAR(255) NOT NULL,
+    content_type VARCHAR(100) NOT NULL CHECK (content_type IN ('video/mp4', 'video/webm')),
+    video_data BYTEA NOT NULL CHECK (octet_length(video_data) BETWEEN 1 AND 26214400),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS question_youtube (
+    question_id BIGINT PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+    video_id VARCHAR(11) NOT NULL CHECK (video_id ~ '^[A-Za-z0-9_-]{11}$')
+);

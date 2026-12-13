@@ -13,6 +13,7 @@ import com.surveyhub.controller.PublicSurveyController;
 import com.surveyhub.controller.StatisticsController;
 import com.surveyhub.controller.QuestionImageController;
 import com.surveyhub.controller.QuestionAudioController;
+import com.surveyhub.controller.QuestionVideoController;
 import com.surveyhub.service.AuthService;
 import com.surveyhub.service.SessionService;
 import com.surveyhub.service.SurveyService;
@@ -21,6 +22,7 @@ import com.surveyhub.service.PublicSurveyService;
 import com.surveyhub.service.StatisticsService;
 import com.surveyhub.service.QuestionImageService;
 import com.surveyhub.service.QuestionAudioService;
+import com.surveyhub.service.QuestionVideoService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -156,6 +158,13 @@ public class Main {
                 new QuestionAudioService(), sessionService, authService);
         server.createContext("/api/question-audio/", audioController);
         server.createContext("/api/public/question-audio/", audioController);
+
+        QuestionVideoController videoController = new QuestionVideoController(
+                new QuestionVideoService(), sessionService, authService);
+        server.createContext("/api/question-video/", videoController);
+        server.createContext("/api/public/question-video/", videoController);
+        server.createContext("/api/question-youtube/", videoController);
+        server.createContext("/api/public/question-youtube/", videoController);
 
         server.start();
 
