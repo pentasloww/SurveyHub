@@ -69,7 +69,8 @@ public class CsvExportService {
                 "Кількість голосів",
                 "Відсоток",
                 "Відповіли",
-                "Пропустили"
+                "Пропустили",
+                "Середня оцінка"
         );
 
         for (QuestionStatistics question :
@@ -91,7 +92,11 @@ public class CsvExportService {
                             "0",
                             "",
                             String.valueOf(question.answeredCount()),
-                            String.valueOf(question.skippedCount())
+                            String.valueOf(question.skippedCount()),
+                            question.averageRating() == null
+                                    ? ""
+                                    : String.format(java.util.Locale.ROOT,
+                                    "%.2f", question.averageRating())
                     );
                 }
 
@@ -108,7 +113,11 @@ public class CsvExportService {
                             "",
                             "",
                             String.valueOf(question.answeredCount()),
-                            String.valueOf(question.skippedCount())
+                            String.valueOf(question.skippedCount()),
+                            question.averageRating() == null
+                                    ? ""
+                                    : String.format(java.util.Locale.ROOT,
+                                    "%.2f", question.averageRating())
                     );
                 }
 
@@ -127,7 +136,11 @@ public class CsvExportService {
                             String.valueOf(option.answerCount()),
                             String.valueOf(option.percentage()) + "%",
                             String.valueOf(question.answeredCount()),
-                            String.valueOf(question.skippedCount())
+                            String.valueOf(question.skippedCount()),
+                            question.averageRating() == null
+                                    ? ""
+                                    : String.format(java.util.Locale.ROOT,
+                                    "%.2f", question.averageRating())
                     );
                 }
             }
@@ -181,14 +194,12 @@ public class CsvExportService {
 
         return switch (type) {
 
-            case "SINGLE_CHOICE" ->
-                    "Один варіант";
+            case "SINGLE_CHOICE" -> "Один варіант";
 
-            case "MULTIPLE_CHOICE" ->
-                    "Декілька варіантів";
+            case "MULTIPLE_CHOICE" -> "Декілька варіантів";
 
-            case "TEXT" ->
-                    "Текстова відповідь";
+            case "TEXT" -> "Текстова відповідь";
+            case "RATING" -> "Числова шкала";
 
             default -> type;
         };

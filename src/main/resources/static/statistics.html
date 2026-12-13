@@ -288,6 +288,28 @@
                 flex-wrap: wrap;
             }
         }
+        .rating-summary {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 0 0 25px;
+            text-align: center;
+        }
+
+        .rating-summary-label,
+        .rating-summary-votes {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .rating-summary-value {
+            color: #4f46e5;
+            font-size: 42px;
+            font-weight: 700;
+            margin: 10px 0 8px;
+        }
+
     </style>
 </head>
 
@@ -417,7 +439,8 @@
     const questionTypes = {
         SINGLE_CHOICE: "Один варіант",
         MULTIPLE_CHOICE: "Декілька варіантів",
-        TEXT: "Текстова відповідь"
+        TEXT: "Текстова відповідь",
+        RATING: "Числова шкала"
     };
 
     function createElement(tag, className, text) {
@@ -562,6 +585,46 @@
         });
     }
 
+    function renderRatingSummary(question) {
+
+        const block = createElement("div", "rating-summary");
+
+        const label = createElement(
+            "div", "rating-summary-label", "Середня оцінка"
+        );
+
+        const average = question.averageRating;
+        const ratings = (question.options || [])
+            .map(option => Number(option.optionText))
+            .filter(Number.isFinite);
+
+        let displayValue = "—";
+
+        if (average != null && Number.isFinite(Number(average))) {
+            displayValue = Number(average).toLocaleString("uk-UA", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            if (ratings.length > 0) {
+                displayValue += ` / ${Math.max(...ratings)}`;
+            }
+        }
+
+        const value = createElement(
+            "div", "rating-summary-value", displayValue
+        );
+
+        const votes = createElement(
+            "div", "rating-summary-votes",
+            `Кількість голосів: ${question.answeredCount}`
+        );
+
+        block.append(label, value, votes);
+
+        return block;
+    }
+
     function renderQuestion(question, index) {
 
         const card = createElement(
@@ -610,6 +673,10 @@
         );
 
         card.append(type, title, meta);
+
+        if (question.questionType === "RATING") {
+            card.appendChild(renderRatingSummary(question));
+        }
 
         if (question.questionType === "TEXT") {
 
