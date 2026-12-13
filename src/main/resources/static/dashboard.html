@@ -134,6 +134,14 @@
             color: #4f46e5;
         }
 
+        .dashboard-stat small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
         .dashboard-panel {
             padding: 28px;
             background: white;
@@ -426,10 +434,25 @@
             </article>
 
             <article class="dashboard-stat">
-                <span>Отримані відповіді</span>
+                <span>Усього проходжень</span>
                 <strong id="totalResponses">—</strong>
             </article>
 
+            <article class="dashboard-stat">
+                <span>Середня кількість проходжень на опитування</span>
+                <strong id="averageResponses">—</strong>
+                <small>Усі ваші опитування, включно з чернетками</small>
+            </article>
+            <article class="dashboard-stat">
+                <span>У середньому запитань заповнено за проходження</span>
+                <strong id="averageAnswered">—</strong>
+                <small>За всіма отриманими проходженнями</small>
+            </article>
+            <article class="dashboard-stat">
+                <span>Загальний рівень заповнення</span>
+                <strong id="overallCompletion">—</strong>
+                <small>Частка заповнених запитань</small>
+            </article>
         </section>
 
         <section class="dashboard-panel" id="my-surveys">
@@ -740,6 +763,13 @@
             updateStatistics(surveys);
             renderSurveys(surveys);
 
+            try {
+                const overview = await apiRequest("/api/statistics/overview");
+                updateOverview(overview);
+            } catch (error) {
+                showError("Не вдалося завантажити загальну статистику: " + error.message);
+            }
+
             return true;
 
         } catch (error) {
@@ -753,7 +783,25 @@
         }
     }
 
+    function updateOverview(overview) {
+        const format = value => Number(value).toLocaleString("uk-UA", {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+        });
+        document.getElementById("totalSurveys").textContent = overview.totalSurveys;
+        document.getElementById("publishedSurveys").textContent = overview.publishedSurveys;
+        document.getElementById("totalResponses").textContent = overview.totalResponses;
+        document.getElementById("averageResponses").textContent =
+            overview.totalSurveys === 0 ? "—" : format(overview.averageResponsesPerSurvey);
+        document.getElementById("averageAnswered").textContent =
+            overview.totalResponses === 0 ? "—" : format(overview.averageAnsweredQuestions);
+        document.getElementById("overallCompletion").textContent =
+            overview.possibleAnswers === 0 ? "—" : format(overview.completionRate) + "%";
+    }
+
     function updateStatistics(surveys) {
+        for (const id of ["averageResponses", "averageAnswered", "overallCompletion"]) {
+            document.getElementById(id).textContent = "—";
+        }
 
         document.getElementById("totalSurveys")
             .textContent = surveys.length;

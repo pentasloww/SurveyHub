@@ -318,6 +318,44 @@ class StatisticsRepositoryTest {
         );
     }
 
+    @Test
+    void shouldCalculateOverviewWithoutCountingMultipleChoicesTwice() throws SQLException {
+        Long responseId = createResponse();
+        addOptionAnswer(responseId, firstOptionId);
+        addOptionAnswer(responseId, secondOptionId);
+        createResponse();
+
+        insert("""
+                INSERT INTO surveys (user_id, title, share_token, published)
+                VALUES (?, ?, ?, FALSE) RETURNING id
+                """, userId, "Empty draft", UUID.randomUUID().toString());
+
+        var overview = repository.getOverview(userId);
+        assertEquals(2, overview.totalSurveys());
+        assertEquals(1, overview.publishedSurveys());
+        assertEquals(2, overview.totalResponses());
+        assertEquals(1, overview.totalAnsweredQuestions());
+        assertEquals(2, overview.possibleAnswers());
+        assertEquals(1.0, overview.averageResponsesPerSurvey());
+        assertEquals(0.5, overview.averageAnsweredQuestions());
+        assertEquals(50.0, overview.completionRate());
+
+        var statistics = repository.getStatistics(surveyId, userId);
+        assertEquals(1, statistics.totalAnsweredQuestions());
+        assertEquals(0.5, statistics.averageAnsweredQuestions());
+        assertEquals(50.0, statistics.completionRate());
+    }
+
+    @Test
+    void shouldReturnEmptyOverviewForUnknownOwner() throws SQLException {
+        var overview = repository.getOverview(-1L);
+        assertEquals(0, overview.totalSurveys());
+        assertEquals(0, overview.totalResponses());
+        assertEquals(0.0, overview.averageResponsesPerSurvey());
+        assertEquals(0.0, overview.averageAnsweredQuestions());
+        assertEquals(0.0, overview.completionRate());
+    }
+
     private Long createResponse() throws SQLException {
 
         return insert(

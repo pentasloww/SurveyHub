@@ -85,7 +85,12 @@ public class StatisticsController implements HttpHandler {
             String[] parts =
                     relativePath.split("/", -1);
 
-            if (parts.length == 1) {
+            if (parts.length == 1 && "overview".equals(parts[0])) {
+
+                HttpUtils.sendJson(exchange, 200,
+                        statisticsService.getOverview(userId));
+
+            } else if (parts.length == 1) {
 
                 Long surveyId = parseSurveyId(parts[0]);
 

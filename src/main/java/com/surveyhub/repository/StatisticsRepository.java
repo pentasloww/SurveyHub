@@ -4,6 +4,7 @@ import com.surveyhub.config.DatabaseConnection;
 import com.surveyhub.dto.OptionStatistics;
 import com.surveyhub.dto.QuestionStatistics;
 import com.surveyhub.dto.SurveyStatistics;
+import com.surveyhub.dto.StatisticsOverview;
 import com.surveyhub.exception.SurveyNotFoundException;
 import com.surveyhub.model.QuestionType;
 
@@ -15,6 +16,50 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StatisticsRepository {
+
+    public StatisticsOverview getOverview(Long userId) throws SQLException {
+        String sql = """
+                WITH owned_surveys AS (
+                    SELECT id, published FROM surveys WHERE user_id = ?
+                ), response_counts AS (
+                    SELECT r.survey_id, COUNT(*) AS total
+                    FROM responses r JOIN owned_surveys s ON s.id = r.survey_id
+                    GROUP BY r.survey_id
+                ), question_counts AS (
+                    SELECT q.survey_id, COUNT(*) AS total
+                    FROM questions q JOIN owned_surveys s ON s.id = q.survey_id
+                    GROUP BY q.survey_id
+                ), answered_counts AS (
+                    SELECT r.survey_id,
+                           COUNT(DISTINCT (a.response_id, a.question_id)) AS total
+                    FROM answers a
+                    JOIN responses r ON r.id = a.response_id
+                    JOIN owned_surveys s ON s.id = r.survey_id
+                    JOIN questions q ON q.id = a.question_id AND q.survey_id = s.id
+                    GROUP BY r.survey_id
+                )
+                SELECT COUNT(*) AS surveys,
+                       COUNT(*) FILTER (WHERE s.published) AS published,
+                       COALESCE(SUM(rc.total), 0) AS responses,
+                       COALESCE(SUM(ac.total), 0) AS answered,
+                       COALESCE(SUM(COALESCE(rc.total, 0) * COALESCE(qc.total, 0)), 0) AS possible
+                FROM owned_surveys s
+                LEFT JOIN response_counts rc ON rc.survey_id = s.id
+                LEFT JOIN question_counts qc ON qc.survey_id = s.id
+                LEFT JOIN answered_counts ac ON ac.survey_id = s.id
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, userId);
+            try (ResultSet result = statement.executeQuery()) {
+                result.next();
+                return new StatisticsOverview(result.getLong("surveys"),
+                        result.getLong("published"), result.getLong("responses"),
+                        result.getLong("answered"), result.getLong("possible"));
+            }
+        }
+    }
 
     public SurveyStatistics getStatistics(
             Long surveyId,

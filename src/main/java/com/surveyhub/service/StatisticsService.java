@@ -1,6 +1,7 @@
 package com.surveyhub.service;
 
 import com.surveyhub.dto.SurveyStatistics;
+import com.surveyhub.dto.StatisticsOverview;
 import com.surveyhub.exception.ValidationException;
 import com.surveyhub.repository.StatisticsRepository;
 
@@ -18,6 +19,13 @@ public class StatisticsService {
             StatisticsRepository statisticsRepository
     ) {
         this.statisticsRepository = statisticsRepository;
+    }
+
+    public StatisticsOverview getOverview(Long userId) throws SQLException {
+        if (userId == null || userId <= 0) {
+            throw new ValidationException("Invalid user ID");
+        }
+        return statisticsRepository.getOverview(userId);
     }
 
     public SurveyStatistics getStatistics(

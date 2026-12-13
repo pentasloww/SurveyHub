@@ -108,7 +108,7 @@
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
@@ -358,7 +358,7 @@
             <div class="summary-card">
 
                 <div class="summary-label">
-                    Усього респондентів
+                    Усього проходжень
                 </div>
 
                 <div class="summary-value"
@@ -388,6 +388,11 @@
 
             </div>
 
+            <div class="summary-card">
+                <div class="summary-label">У середньому запитань заповнено за проходження</div>
+                <div class="summary-value" id="averageAnswered">—</div>
+                <div class="summary-label" id="answeredDetails"></div>
+            </div>
         </div>
 
         <h2>Результати за запитаннями</h2>
@@ -437,25 +442,10 @@
         $("errorMessage").hidden = false;
     }
 
-    function calculateCompletion(statistics) {
-
-        const possibleAnswers =
-            statistics.totalResponses
-            * statistics.totalQuestions;
-
-        if (possibleAnswers === 0) {
-            return 0;
-        }
-
-        const answered = statistics.questions.reduce(
-            (sum, question) =>
-                sum + question.answeredCount,
-            0
-        );
-
-        return Math.round(
-            answered / possibleAnswers * 100
-        );
+    function formatMetric(value) {
+        return Number(value).toLocaleString("uk-UA", {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+        });
     }
 
     function renderSummary(statistics) {
@@ -473,7 +463,13 @@
             statistics.totalQuestions;
 
         $("completionRate").textContent =
-            `${calculateCompletion(statistics)}%`;
+            statistics.totalResponses && statistics.totalQuestions
+                ? `${formatMetric(statistics.completionRate)}%` : "—";
+        $("averageAnswered").textContent = statistics.totalResponses
+            ? formatMetric(statistics.averageAnsweredQuestions) : "—";
+        $("answeredDetails").textContent = statistics.totalResponses
+            ? `Заповнено ${statistics.totalAnsweredQuestions} із ${statistics.totalResponses * statistics.totalQuestions} можливих запитань`
+            : "Ще немає проходжень";
 
         const status = $("surveyStatus");
 
