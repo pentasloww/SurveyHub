@@ -407,6 +407,31 @@
             .type-menu { animation: none; }
             .type-trigger, .type-chevron { transition: none; }
         }
+        /* Optional question image */
+        .image-settings { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fff; }
+        .image-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .image-heading h3 { margin: 0; font-size: 16px; }
+        .image-muted { color: #64748b; font-size: 13px; line-height: 1.5; }
+        .image-drop { border: 2px dashed #c7d2fe; border-radius: 12px; background: #f8f9ff; padding: 22px 12px; text-align: center; transition: background .18s, border-color .18s; }
+        .image-drop.drag-over { background: #e0e7ff; border-color: #4f46e5; }
+        .image-drop[aria-disabled="true"] { opacity: .6; }
+        .image-drop-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: #eef2ff; color: #4f46e5; margin: 0 auto 10px; }
+        .image-drop-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .image-drop p { margin: 5px 0 12px; }
+        .image-drop .btn { margin-bottom: 8px; }
+        .image-frame { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; padding: 10px; margin-top: 12px; }
+        .image-frame img, .question-image { display: block; width: auto; max-width: 100%; max-height: 340px; object-fit: contain; margin: 0 auto; border-radius: 8px; }
+        .question-image { margin: 14px auto; }
+        .image-info { overflow-wrap: anywhere; margin-top: 10px; font-weight: 600; }
+        .image-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .image-error { color: #b91c1c; font-size: 13px; margin: 10px 0 0; overflow-wrap: anywhere; }
+        .image-note { margin: 10px 0 0; }
+        @media (max-width: 600px) {
+            .image-settings { padding: 12px; }
+            .image-drop { padding: 16px 8px; }
+            .image-frame img, .question-image { max-height: 240px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .image-drop { transition: none; } }
     </style>
 </head>
 
@@ -462,6 +487,36 @@
                               placeholder="Введіть ваше запитання"
                               required></textarea>
                 </div>
+
+                <section class="field image-settings" aria-labelledby="imageHeading">
+                    <div class="image-heading">
+                        <h3 id="imageHeading">Зображення до запитання</h3>
+                        <span class="image-muted">Необов'язково</span>
+                    </div>
+                    <input type="file" id="questionImageFile" accept="image/jpeg,image/png,image/webp" hidden>
+                    <div class="image-drop" id="imageDrop" aria-disabled="false">
+                        <span class="image-drop-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg>
+                        </span>
+                        <strong>Перетягніть зображення сюди</strong>
+                        <p class="image-muted">або виберіть файл із комп'ютера</p>
+                        <button type="button" id="chooseImageButton" class="btn">Обрати зображення</button>
+                        <div class="image-muted">JPG, PNG, WebP · до 5 МБ</div>
+                    </div>
+                    <div class="image-frame" id="imageFrame" hidden>
+                        <img id="imagePreview" alt="Попередній перегляд зображення">
+                        <div class="image-info" id="imageInfo"></div>
+                        <div class="image-actions">
+                            <button type="button" id="replaceImageButton" class="btn secondary">Замінити</button>
+                            <button type="button" id="removeImageButton" class="btn danger">Видалити</button>
+                        </div>
+                    </div>
+                    <div class="image-actions" id="undoImageActions" hidden>
+                        <button type="button" class="btn secondary" id="undoImageButton">Відновити збережене зображення</button>
+                    </div>
+                    <p class="image-muted image-note" id="imageNote" role="status"></p>
+                    <p class="image-error" id="imageError" role="alert" hidden></p>
+                </section>
 
                 <div class="field">
                     <label id="questionTypeLabel" for="questionType">Тип відповіді</label>
@@ -599,6 +654,215 @@
     let questions = [];
     let editingId = null;
     let busy = false;
+    const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+    const imageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    let pendingImage = null;
+    let pendingUrl = null;
+    let storedUrl = null;
+    let storedSize = 0;
+    let imageAction = "keep";
+    let imageLoading = false;
+    let imageLoadFailed = false;
+    let imageVersion = 0;
+
+    function imageEndpoint(questionId) {
+        return `/api/question-images/${surveyId}/${questionId}`;
+    }
+
+    function formatImageSize(size) {
+        return size < 1024 * 1024
+            ? `${Math.max(1, Math.round(size / 1024))} КБ`
+            : `${(size / (1024 * 1024)).toFixed(2)} МБ`;
+    }
+
+    function showImageError(message = "") {
+        $("imageError").textContent = message;
+        $("imageError").hidden = !message;
+    }
+
+    function clearPendingImage() {
+        if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+        pendingUrl = null;
+        pendingImage = null;
+        $("questionImageFile").value = "";
+    }
+
+    function resetImageForm() {
+        imageVersion++;
+        clearPendingImage();
+        if (storedUrl) URL.revokeObjectURL(storedUrl);
+        storedUrl = null;
+        storedSize = 0;
+        imageAction = "keep";
+        imageLoading = false;
+        imageLoadFailed = false;
+        showImageError();
+        updateImageForm();
+    }
+
+    function updateImageForm() {
+        const previewUrl = imageAction === "upload" ? pendingUrl
+            : imageAction === "keep" ? storedUrl : null;
+        const disabled = busy || imageLoading;
+        $("imageFrame").hidden = !previewUrl;
+        $("imageDrop").hidden = Boolean(previewUrl);
+        const preview = $("imagePreview");
+        if (previewUrl) {
+            if (preview.getAttribute("src") !== previewUrl) preview.src = previewUrl;
+        } else {
+            preview.removeAttribute("src");
+        }
+        $("imageInfo").textContent = pendingImage && imageAction === "upload"
+            ? `${pendingImage.name} · ${formatImageSize(pendingImage.size)}`
+            : storedUrl ? `Збережене зображення · ${formatImageSize(storedSize)}` : "";
+        $("undoImageActions").hidden = !(storedUrl && imageAction !== "keep");
+        $("imageNote").textContent = imageLoading ? "Завантаження зображення..."
+            : imageAction === "upload" ? "Зображення буде завантажено після збереження запитання."
+                : imageAction === "delete" ? "Зображення буде видалено після збереження запитання."
+                    : imageLoadFailed ? "Не вдалося перевірити попереднє зображення. Без заміни воно залишиться без змін."
+                        : "";
+        for (const id of ["questionImageFile", "chooseImageButton", "replaceImageButton", "removeImageButton", "undoImageButton"]) {
+            $(id).disabled = disabled;
+        }
+        $("imageDrop").setAttribute("aria-disabled", String(disabled));
+        $("saveButton").disabled = disabled;
+    }
+
+    async function loadFormImage(questionId) {
+        const version = imageVersion;
+        imageLoading = true;
+        updateImageForm();
+        try {
+            const response = await fetch(imageEndpoint(questionId), {
+                credentials: "same-origin", cache: "no-store"
+            });
+            if (version !== imageVersion) return;
+            if (response.status === 401) {
+                window.location.replace("/static/login.html");
+                return;
+            }
+            if (response.status === 404) return;
+            if (!response.ok) throw new Error("Не вдалося завантажити зображення.");
+            const blob = await response.blob();
+            if (version !== imageVersion) return;
+            if (!imageTypes.has(blob.type) || !blob.size) throw new Error("Некоректний формат зображення.");
+            storedSize = blob.size;
+            storedUrl = URL.createObjectURL(blob);
+        } catch (error) {
+            if (version !== imageVersion) return;
+            imageLoadFailed = true;
+        } finally {
+            if (version === imageVersion) {
+                imageLoading = false;
+                updateImageForm();
+            }
+        }
+    }
+
+    function chooseImage(file) {
+        if (busy || imageLoading || !file) return;
+        if (!imageTypes.has(file.type)) {
+            showImageError("Доступні лише JPG, PNG та WebP.");
+            return;
+        }
+        if (!file.size || file.size > MAX_IMAGE_SIZE) {
+            showImageError("Розмір зображення має бути від 1 байта до 5 МБ.");
+            return;
+        }
+        if (!file.name.trim() || file.name.length > 255 || /[\x00-\x1f\x7f-\x9f]/.test(file.name)) {
+            showImageError("Некоректна назва файлу.");
+            return;
+        }
+        clearPendingImage();
+        pendingImage = file;
+        pendingUrl = URL.createObjectURL(file);
+        imageAction = "upload";
+        showImageError();
+        updateImageForm();
+    }
+
+    async function saveQuestionImage(questionId) {
+        if (imageAction === "keep") return;
+        const upload = imageAction === "upload";
+        const response = await fetch(imageEndpoint(questionId), {
+            method: upload ? "PUT" : "DELETE",
+            credentials: "same-origin", cache: "no-store",
+            ...(upload ? {
+                headers: {"Content-Type": pendingImage.type, "X-File-Name": encodeURIComponent(pendingImage.name)},
+                body: pendingImage
+            } : {})
+        });
+        if (response.status === 401) {
+            window.location.replace("/static/login.html");
+            throw new Error("Потрібна автентифікація.");
+        }
+        if (!response.ok) {
+            const result = await response.json().catch(() => ({}));
+            throw new Error(translateError(result.error || "Не вдалося зберегти зображення."));
+        }
+    }
+
+    function setupImagePicker() {
+        const input = $("questionImageFile");
+        const drop = $("imageDrop");
+        for (const id of ["chooseImageButton", "replaceImageButton"]) {
+            $(id).addEventListener("click", () => {
+                if (!busy && !imageLoading) input.click();
+            });
+        }
+        input.addEventListener("change", () => {
+            chooseImage(input.files[0]);
+            input.value = "";
+        });
+        $("removeImageButton").addEventListener("click", () => {
+            if (busy || imageLoading) return;
+            clearPendingImage();
+            imageAction = storedUrl ? "delete" : "keep";
+            showImageError();
+            updateImageForm();
+        });
+        $("undoImageButton").addEventListener("click", () => {
+            if (busy || imageLoading) return;
+            clearPendingImage();
+            imageAction = "keep";
+            showImageError();
+            updateImageForm();
+        });
+        for (const name of ["dragenter", "dragover"]) {
+            drop.addEventListener(name, event => {
+                event.preventDefault();
+                if (!busy && !imageLoading) drop.classList.add("drag-over");
+            });
+        }
+        drop.addEventListener("dragleave", event => {
+            if (!drop.contains(event.relatedTarget)) drop.classList.remove("drag-over");
+        });
+        drop.addEventListener("drop", event => {
+            event.preventDefault();
+            drop.classList.remove("drag-over");
+            if (busy || imageLoading) return;
+            if (event.dataTransfer.files.length !== 1) {
+                showImageError("Оберіть одне зображення.");
+                return;
+            }
+            chooseImage(event.dataTransfer.files[0]);
+        });
+        // Avoid navigating away when a file is dropped outside the drop zone.
+        document.addEventListener("dragover", event => {
+            if (Array.from(event.dataTransfer?.types || []).includes("Files")) event.preventDefault();
+        });
+        document.addEventListener("drop", event => {
+            if (event.dataTransfer?.files.length) event.preventDefault();
+        });
+        $("imagePreview").addEventListener("error", () => {
+            if (pendingImage && imageAction === "upload") {
+                clearPendingImage();
+                imageAction = "keep";
+                showImageError("Не вдалося відкрити файл як зображення.");
+                updateImageForm();
+            }
+        });
+    }
 
     const typeDetails = {
         SINGLE_CHOICE: {
@@ -746,6 +1010,11 @@
 
     function translateError(message) {
         const translations = {
+            "Invalid file name": "Некоректна назва файлу.",
+            "Image is empty": "Файл порожній.",
+            "Image exceeds 5 MB": "Розмір зображення перевищує 5 МБ.",
+            "Unsupported image format": "Непідтримуваний формат зображення.",
+            "Invalid or unsupported image format": "Некоректне або непідтримуване зображення.",
             "Survey not found":
                 "Опитування не знайдено.",
             "Question not found":
@@ -918,6 +1187,18 @@
 
             card.appendChild(title);
 
+            const image = document.createElement("img");
+            image.className = "question-image";
+            image.alt = "Зображення до запитання";
+            image.loading = "lazy";
+            image.hidden = true;
+            image.addEventListener("load", () => { image.hidden = false; });
+            image.addEventListener("error", () => { image.remove(); });
+            card.appendChild(image);
+            // Hidden images may not be considered for native lazy loading.
+            image.loading = "eager";
+            image.src = imageEndpoint(question.id);
+
             if (question.questionType === "TEXT") {
 
                 const preview = document.createElement("div");
@@ -1074,6 +1355,7 @@
         editingId = question ? question.id : null;
 
         $("questionForm").reset();
+        resetImageForm();
         $("formError").hidden = true;
         $("optionsList").replaceChildren();
 
@@ -1119,10 +1401,12 @@
         });
 
         $("questionText").focus();
+        if (question) loadFormImage(question.id);
     }
 
     function closeForm() {
         editingId = null;
+        resetImageForm();
         closeTypeMenu();
         $("questionFormPanel").hidden = true;
         $("formError").hidden = true;
@@ -1142,13 +1426,14 @@
         $("required").disabled = value;
 
         updateQuestionType();
+        updateImageForm();
     }
 
     $("questionForm").addEventListener("submit", async event => {
 
         event.preventDefault();
 
-        if (busy || !canEdit()) {
+        if (busy || imageLoading || !canEdit()) {
             return;
         }
 
@@ -1204,7 +1489,19 @@
 
         try {
 
-            await api(url, isEditing ? "PUT" : "POST", body);
+            const saved = await api(url, isEditing ? "PUT" : "POST", body);
+            // POST has already created the question. Retain its ID before
+            // uploading so an image retry updates, rather than duplicates, it.
+            editingId = isEditing ? editingId : saved.id;
+            $("formTitle").textContent = "Редагування запитання";
+            try {
+                await saveQuestionImage(editingId);
+            } catch (error) {
+                try { await loadEditor(); } catch (refreshError) { /* retain form */ }
+                $("formError").textContent = "Запитання збережено, але зміни зображення не збережено. " + error.message + " Спробуйте ще раз або скасуйте редагування.";
+                $("formError").hidden = false;
+                return;
+            }
 
             closeForm();
 
@@ -1359,6 +1656,7 @@
     }
 
     setupTypePicker();
+    setupImagePicker();
     for (const id of ["ratingMin", "ratingMax"]) {
         $(id).addEventListener("input", updateRatingPreview);
     }
