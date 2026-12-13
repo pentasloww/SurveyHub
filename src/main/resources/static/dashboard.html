@@ -376,7 +376,7 @@
     <nav class="dashboard-nav" hidden id="dashboardNav">
         <span id="headerUsername"></span>
 
-        <button class="dashboard-button" id="logoutButton">
+        <button class="dashboard-button" id="logoutButton" data-icon="logout">
             Вийти
         </button>
     </nav>
@@ -408,8 +408,8 @@
                 <p>Керуйте своїми опитуваннями в одному місці.</p>
             </div>
 
-            <button class="dashboard-button" id="createSurveyButton">
-                + Створити опитування
+            <button class="dashboard-button" id="createSurveyButton" data-icon="plus">
+                Створити опитування
             </button>
         </section>
 
@@ -438,7 +438,7 @@
                 <h2>Мої опитування</h2>
 
                 <button class="dashboard-button button-secondary"
-                        id="refreshButton">
+                        id="refreshButton" data-icon="refresh">
                     Оновити
                 </button>
             </div>
@@ -458,7 +458,7 @@
                 </p>
 
                 <button class="dashboard-button"
-                        id="emptyCreateButton">
+                        id="emptyCreateButton" data-icon="plus">
                     Створити опитування
                 </button>
             </div>
@@ -506,13 +506,13 @@
 
             <button type="button"
                     class="dashboard-button button-secondary"
-                    id="cancelButton">
+                    id="cancelButton" data-icon="close">
                 Скасувати
             </button>
 
             <button type="submit"
                     class="dashboard-button"
-                    id="saveSurveyButton">
+                    id="saveSurveyButton" data-icon="save">
                 Створити
             </button>
 
@@ -520,6 +520,20 @@
 
     </form>
 
+</dialog>
+
+<dialog id="deleteDialog" class="survey-dialog delete-dialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteWarning">
+    <div class="delete-symbol" data-icon="trash" aria-hidden="true"></div>
+    <h2 id="deleteDialogTitle">Видалити опитування?</h2>
+    <p class="dialog-description">Ви збираєтеся видалити опитування:
+        <span id="deleteSurveyName" class="delete-survey-name"></span>
+    </p>
+    <p id="deleteWarning" class="delete-warning">Усі пов’язані запитання та відповіді буде видалено без можливості відновлення.</p>
+    <p id="deleteError" class="dashboard-message dashboard-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+        <button type="button" id="deleteCancelButton" class="dashboard-button button-secondary" data-icon="close" autofocus>Скасувати</button>
+        <button type="button" id="deleteConfirmButton" class="dashboard-button delete-confirm" data-icon="trash">Видалити назавжди</button>
+    </div>
 </dialog>
 
 <footer>
@@ -756,13 +770,14 @@
         return date.toLocaleDateString("uk-UA");
     }
 
-    function createActionButton(text, className, handler) {
+    function createActionButton(text, className, handler, icon) {
 
         const button = document.createElement("button");
 
         button.type = "button";
         button.className = `dashboard-button ${className}`;
         button.textContent = text;
+        if (icon) button.dataset.icon = icon;
 
         button.addEventListener("click", handler);
 
@@ -802,7 +817,27 @@
         date.className = "survey-date";
         date.textContent = formatDate(survey.createdAt);
 
-        header.append(status, date);
+        const controls = document.createElement("div");
+        controls.className = "survey-header-controls";
+
+        const more = document.createElement("details");
+        more.className = "survey-more";
+        const summary = document.createElement("summary");
+        summary.dataset.icon = "more";
+        summary.setAttribute("aria-label", "Додаткові дії для опитування");
+        summary.title = "Додаткові дії";
+        const menu = document.createElement("div");
+        menu.className = "survey-more-panel";
+        menu.append(createActionButton("Видалити опитування", "button-danger", () => {
+            more.open = false;
+            openDeleteDialog(survey, summary);
+        }, "trash"));
+        more.append(summary, menu);
+        more.addEventListener("toggle", () => {
+            if (more.open) closeSurveyMenus(more);
+        });
+        controls.append(date, more);
+        header.append(status, controls);
 
         const title = document.createElement("h3");
         title.textContent = survey.title;
@@ -825,7 +860,7 @@
         const editButton = createActionButton(
             "Редагувати",
             "button-secondary",
-            () => openEditDialog(survey)
+            () => openEditDialog(survey), "edit"
         );
 
         const publishButton = createActionButton(
@@ -836,16 +871,7 @@
             event => changePublishedStatus(
                 survey,
                 event.currentTarget
-            )
-        );
-
-        const deleteButton = createActionButton(
-            "Видалити",
-            "button-danger",
-            event => deleteSurvey(
-                survey,
-                event.currentTarget
-            )
+            ), survey.published ? "unpublish" : "publish"
         );
 
         const questionsButton = createActionButton(
@@ -853,7 +879,7 @@
             "button-secondary",
             () => window.location.assign(
                 `/static/editor.html?id=${encodeURIComponent(survey.id)}`
-            )
+            ), "list"
         );
 
         const statisticsButton = createActionButton(
@@ -861,15 +887,14 @@
             "button-secondary",
             () => window.location.assign(
                 `/static/statistics.html?id=${encodeURIComponent(survey.id)}`
-            )
+            ), "chart"
         );
 
         actions.append(
             editButton,
             questionsButton,
             statisticsButton,
-            publishButton,
-            deleteButton
+            publishButton
         );
 
         if (survey.published && survey.shareToken) {
@@ -886,13 +911,13 @@
                     } catch (error) {
                         window.prompt("Скопіюйте посилання:", publicUrl.href);
                     }
-                }
+                }, "copy"
             );
 
             const openButton = createActionButton(
                 "Відкрити опитування",
                 "button-secondary",
-                () => window.open(publicUrl.href, "_blank", "noopener,noreferrer")
+                () => window.open(publicUrl.href, "_blank", "noopener,noreferrer"), "external"
             );
 
             actions.append(copyButton, openButton);
@@ -1035,39 +1060,79 @@
         }
     }
 
-    async function deleteSurvey(survey, button) {
+    const deleteDialog = document.getElementById("deleteDialog");
+    const deleteConfirmButton = document.getElementById("deleteConfirmButton");
+    const deleteCancelButton = document.getElementById("deleteCancelButton");
+    const deleteError = document.getElementById("deleteError");
+    let pendingDeletion = null;
+    let deleting = false;
+    let deleteTrigger = null;
 
-        const confirmed = window.confirm(
-            `Видалити опитування "${survey.title}"?\n` +
-            "Усі пов'язані запитання та відповіді також буде видалено."
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        clearMessages();
-        button.disabled = true;
-
-        try {
-            await apiRequest(
-                `/api/surveys/${survey.id}`,
-                { method: "DELETE" }
-            );
-
-            const refreshed = await loadSurveys();
-
-            if (refreshed) {
-                showSuccess("Опитування успішно видалено.");
-            }
-
-        } catch (error) {
-            showError(error.message);
-
-        } finally {
-            button.disabled = false;
-        }
+    function closeSurveyMenus(except = null) {
+        document.querySelectorAll(".survey-more[open]").forEach(menu => {
+            if (menu !== except) menu.open = false;
+        });
     }
+
+    document.addEventListener("click", event => {
+        if (!event.target.closest(".survey-more")) closeSurveyMenus();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !deleteDialog.open) {
+            const openMenu = document.querySelector(".survey-more[open]");
+            if (openMenu) {
+                openMenu.open = false;
+                openMenu.querySelector("summary").focus();
+            }
+        }
+    });
+
+    function openDeleteDialog(survey, trigger) {
+        if (deleting || deleteDialog.open) return;
+        pendingDeletion = survey;
+        deleteTrigger = trigger;
+        document.getElementById("deleteSurveyName").textContent = survey.title;
+        deleteError.hidden = true;
+        deleteDialog.showModal();
+        deleteCancelButton.focus();
+    }
+
+    deleteCancelButton.addEventListener("click", () => {
+        if (!deleting) deleteDialog.close();
+    });
+    deleteDialog.addEventListener("cancel", event => {
+        if (deleting) event.preventDefault();
+    });
+    deleteDialog.addEventListener("close", () => {
+        pendingDeletion = null;
+        if (deleteTrigger?.isConnected) deleteTrigger.focus();
+        else refreshButton.focus();
+        deleteTrigger = null;
+    });
+    deleteConfirmButton.addEventListener("click", async () => {
+        if (!pendingDeletion || deleting) return;
+        const survey = pendingDeletion;
+        deleting = true;
+        clearMessages();
+        deleteError.hidden = true;
+        deleteConfirmButton.disabled = true;
+        deleteCancelButton.disabled = true;
+        deleteConfirmButton.textContent = "Видалення...";
+        try {
+            await apiRequest(`/api/surveys/${survey.id}`, { method: "DELETE" });
+            deleteDialog.close();
+            const refreshed = await loadSurveys();
+            if (refreshed) showSuccess("Опитування успішно видалено.");
+        } catch (error) {
+            deleteError.textContent = error.message;
+            deleteError.hidden = false;
+        } finally {
+            deleting = false;
+            deleteConfirmButton.disabled = false;
+            deleteCancelButton.disabled = false;
+            deleteConfirmButton.textContent = "Видалити назавжди";
+        }
+    });
 
     document.getElementById("createSurveyButton")
         .addEventListener("click", openCreateDialog);

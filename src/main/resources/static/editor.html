@@ -273,7 +273,7 @@
 <header class="editor-header">
     <a href="/" class="logo">SurveyHub<span>.</span></a>
 
-    <a href="/static/dashboard.html" class="btn secondary">
+    <a data-icon="back" href="/static/dashboard.html" class="btn secondary">
         ← Особистий кабінет
     </a>
 </header>
@@ -294,11 +294,11 @@
             <p id="surveyDescription" class="subtitle"></p>
 
             <div class="toolbar">
-                <button class="btn" id="addQuestionButton">
-                    + Додати запитання
+                <button class="btn" id="addQuestionButton" data-icon="plus">
+                    Додати запитання
                 </button>
 
-                <button class="btn secondary" id="publishButton">
+                <button class="btn secondary" id="publishButton" data-icon="publish">
                     Опублікувати
                 </button>
             </div>
@@ -347,8 +347,8 @@
 
                     <button type="button"
                             class="btn secondary"
-                            id="addOptionButton">
-                        + Додати варіант
+                            id="addOptionButton" data-icon="plus">
+                        Додати варіант
                     </button>
 
                 </div>
@@ -362,13 +362,13 @@
 
                 <div class="toolbar">
 
-                    <button type="submit" class="btn" id="saveButton">
+                    <button type="submit" class="btn" id="saveButton" data-icon="save">
                         Зберегти запитання
                     </button>
 
                     <button type="button"
                             class="btn secondary"
-                            id="cancelButton">
+                            id="cancelButton" data-icon="close">
                         Скасувати
                     </button>
 
@@ -501,6 +501,8 @@
         button.type = "button";
         button.className = `btn ${className}`;
         button.textContent = text;
+        if (text === "Редагувати") button.dataset.icon = "edit";
+        if (text === "Видалити") button.dataset.icon = "trash";
         button.addEventListener("click", handler);
 
         return button;
@@ -521,6 +523,7 @@
             ? "● Опубліковано"
             : "● Чернетка";
 
+        $("publishButton").dataset.icon = survey.published ? "unpublish" : "publish";
         $("publishButton").textContent = survey.published
             ? "Зняти з публікації"
             : "Опублікувати";

@@ -15,11 +15,11 @@
         <a href="/" class="logo">SurveyHub<span>.</span></a>
 
         <nav id="guestNavigation" class="home-navigation">
-            <a href="/static/login.html" class="nav-link">
+            <a data-icon="login" href="/static/login.html" class="nav-link">
                 Увійти
             </a>
 
-            <a href="/static/register.html" class="nav-button">
+            <a data-icon="user-plus" href="/static/register.html" class="nav-button">
                 Зареєструватися
             </a>
         </nav>
@@ -27,7 +27,7 @@
         <nav id="userNavigation" class="home-navigation" hidden>
             <span id="currentUsername" class="current-username"></span>
 
-            <button id="logoutButton" class="nav-button">
+            <button id="logoutButton" class="nav-button" data-icon="logout">
                 Вийти
             </button>
         </nav>
@@ -55,11 +55,11 @@
         </p>
 
         <div id="guestActions" class="hero-actions">
-            <a href="/static/register.html" class="primary-button">
+            <a data-icon="plus" href="/static/register.html" class="primary-button">
                 Почати безкоштовно →
             </a>
 
-            <a href="/static/login.html" class="secondary-button">
+            <a data-icon="login" href="/static/login.html" class="secondary-button">
                 Увійти до акаунта
             </a>
         </div>
