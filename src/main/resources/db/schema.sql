@@ -115,3 +115,60 @@ CREATE TABLE IF NOT EXISTS question_pdf (
     CHECK (octet_length(pdf_data)
     BETWEEN 1 AND 10485760)
     );
+-- Survey and test modes
+
+ALTER TABLE surveys
+    ADD COLUMN IF NOT EXISTS survey_mode VARCHAR(20)
+    NOT NULL DEFAULT 'SURVEY'
+    CHECK (survey_mode IN ('SURVEY', 'TEST'));
+
+
+-- Question points and explanation
+
+ALTER TABLE questions
+    ADD COLUMN IF NOT EXISTS points INTEGER
+    NOT NULL DEFAULT 1
+    CHECK (points BETWEEN 1 AND 100);
+
+ALTER TABLE questions
+    ADD COLUMN IF NOT EXISTS explanation TEXT;
+
+
+-- Correct answer options
+
+ALTER TABLE question_options
+    ADD COLUMN IF NOT EXISTS is_correct BOOLEAN
+    NOT NULL DEFAULT FALSE;
+
+
+-- Test participant
+
+ALTER TABLE responses
+    ADD COLUMN IF NOT EXISTS participant_user_id BIGINT
+    REFERENCES users(id) ON DELETE CASCADE;
+
+
+-- Test results
+
+ALTER TABLE responses
+    ADD COLUMN IF NOT EXISTS earned_points INTEGER
+    CHECK (earned_points >= 0);
+
+ALTER TABLE responses
+    ADD COLUMN IF NOT EXISTS max_points INTEGER
+    CHECK (
+    (max_points IS NULL AND earned_points IS NULL)
+    OR
+    (max_points IS NOT NULL
+    AND earned_points IS NOT NULL
+    AND max_points > 0
+    AND earned_points <= max_points)
+    );
+
+
+-- Prevent repeated test submissions
+
+CREATE UNIQUE INDEX IF NOT EXISTS
+    uq_responses_survey_participant
+    ON responses (survey_id, participant_user_id)
+    WHERE participant_user_id IS NOT NULL;
