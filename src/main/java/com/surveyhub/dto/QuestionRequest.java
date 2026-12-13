@@ -9,6 +9,9 @@ public class QuestionRequest {
     private QuestionType questionType;
     private boolean required = true;
     private List<String> options;
+    private int points = 1;
+    private String explanation;
+    private List<Integer> correctOptionIndexes;
 
     public String getQuestionText() {
         return questionText;
@@ -24,5 +27,16 @@ public class QuestionRequest {
 
     public List<String> getOptions() {
         return options;
+    }
+    public int getPoints() {
+        return points;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public List<Integer> getCorrectOptionIndexes() {
+        return correctOptionIndexes == null ? List.of() : correctOptionIndexes;
     }
 }

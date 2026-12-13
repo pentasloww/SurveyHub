@@ -1,6 +1,7 @@
 package com.surveyhub.dto;
 
 import com.surveyhub.model.Survey;
+import com.surveyhub.model.SurveyMode;
 
 public class SurveyResponse {
 
@@ -11,6 +12,7 @@ public class SurveyResponse {
     private final boolean published;
     private final String createdAt;
     private final long responseCount;
+    private final SurveyMode surveyMode;
 
     public SurveyResponse(Long id,
                           String title,
@@ -19,6 +21,14 @@ public class SurveyResponse {
                           boolean published,
                           String createdAt,
                           long responseCount) {
+        this(id, title, description, shareToken, published,
+                createdAt, responseCount, SurveyMode.SURVEY);
+    }
+
+    public SurveyResponse(Long id, String title, String description,
+                          String shareToken, boolean published,
+                          String createdAt, long responseCount,
+                          SurveyMode surveyMode) {
 
         this.id = id;
         this.title = title;
@@ -27,6 +37,7 @@ public class SurveyResponse {
         this.published = published;
         this.createdAt = createdAt;
         this.responseCount = responseCount;
+        this.surveyMode = surveyMode;
     }
 
     public static SurveyResponse fromSurvey(
@@ -41,7 +52,8 @@ public class SurveyResponse {
                 survey.getCreatedAt() == null
                         ? null
                         : survey.getCreatedAt().toString(),
-                responseCount
+                responseCount,
+                survey.getSurveyMode()
         );
     }
 
@@ -71,5 +83,8 @@ public class SurveyResponse {
 
     public long getResponseCount() {
         return responseCount;
+    }
+    public SurveyMode getSurveyMode() {
+        return surveyMode;
     }
 }
