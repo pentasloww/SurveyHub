@@ -59,7 +59,10 @@ public final class QuestionValidator {
             throw new ValidationException(
                     "Maximum 20 options are allowed");
         }
-
+        if (request.getQuestionType() == QuestionType.RATING) {
+            validateRatingOptions(options);
+            return;
+        }
         Set<String> uniqueOptions = new HashSet<>();
 
         for (String option : options) {
@@ -81,6 +84,39 @@ public final class QuestionValidator {
                 throw new ValidationException(
                         "Duplicate options are not allowed");
             }
+        }
+    }
+    private static void validateRatingOptions(List<String> options) {
+
+        int previous = 0;
+
+        for (int i = 0; i < options.size(); i++) {
+
+            int value;
+
+            try {
+                value = Integer.parseInt(options.get(i));
+            } catch (NumberFormatException e) {
+                throw new ValidationException(
+                        "Rating options must be integers");
+            }
+
+            if (value < 1 || value > 20) {
+                throw new ValidationException(
+                        "Rating must be between 1 and 20");
+            }
+
+            if (!String.valueOf(value).equals(options.get(i))) {
+                throw new ValidationException(
+                        "Invalid rating format");
+            }
+
+            if (i > 0 && value != previous + 1) {
+                throw new ValidationException(
+                        "Rating values must be consecutive");
+            }
+
+            previous = value;
         }
     }
 }

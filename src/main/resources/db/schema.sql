@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
 CREATE TABLE IF NOT EXISTS surveys (
                                        id BIGSERIAL PRIMARY KEY,
                                        user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -14,6 +15,7 @@ CREATE TABLE IF NOT EXISTS surveys (
     published BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
 CREATE TABLE IF NOT EXISTS questions (
                                          id BIGSERIAL PRIMARY KEY,
                                          survey_id BIGINT NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
@@ -21,10 +23,16 @@ CREATE TABLE IF NOT EXISTS questions (
     question_type VARCHAR(30) NOT NULL,
     required BOOLEAN NOT NULL DEFAULT TRUE,
     position INTEGER NOT NULL,
-    CHECK (question_type IN ('SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'TEXT')),
+    CHECK (question_type IN (
+           'SINGLE_CHOICE',
+           'MULTIPLE_CHOICE',
+           'TEXT',
+           'RATING'
+                            )),
     CHECK (position >= 0),
     UNIQUE (survey_id, position)
     );
+
 CREATE TABLE IF NOT EXISTS question_options (
                                                 id BIGSERIAL PRIMARY KEY,
                                                 question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
@@ -33,11 +41,13 @@ CREATE TABLE IF NOT EXISTS question_options (
     CHECK (position >= 0),
     UNIQUE (question_id, position)
     );
+
 CREATE TABLE IF NOT EXISTS responses (
                                          id BIGSERIAL PRIMARY KEY,
                                          survey_id BIGINT NOT NULL REFERENCES surveys(id) ON DELETE CASCADE,
     submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+
 CREATE TABLE IF NOT EXISTS answers (
                                        id BIGSERIAL PRIMARY KEY,
                                        response_id BIGINT NOT NULL REFERENCES responses(id) ON DELETE CASCADE,

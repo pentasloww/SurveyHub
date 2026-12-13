@@ -169,7 +169,8 @@ public final class SubmissionValidator {
             return;
         }
 
-        if (question.questionType() == QuestionType.SINGLE_CHOICE
+        if ((question.questionType() == QuestionType.SINGLE_CHOICE
+                || question.questionType() == QuestionType.RATING)
                 && selectedOptions.size() != 1) {
 
             throw new ValidationException(
