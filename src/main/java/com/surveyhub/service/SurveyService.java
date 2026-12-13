@@ -178,10 +178,6 @@ public class SurveyService {
 
         Survey survey = findOwnedSurvey(userId, surveyId);
 
-        // Temporary guard until authenticated test submission is implemented.
-        if (survey.getSurveyMode() == SurveyMode.TEST) {
-            throw new ValidationException("Test publishing is not enabled yet");
-        }
         if (questionRepository.findBySurveyId(surveyId).isEmpty()) {
             throw new ValidationException(
                     "Cannot publish a survey without questions");
