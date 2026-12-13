@@ -282,6 +282,131 @@
                 padding: 16px;
             }
         }
+
+        /* Question type selector */
+        .type-picker { position: relative; }
+        .type-trigger, .type-choice {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background: white;
+            color: #1e293b;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .type-trigger {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transition: border-color .18s, box-shadow .18s;
+        }
+        .type-trigger:hover:not(:disabled),
+        .type-trigger[aria-expanded="true"] {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px #eef2ff;
+        }
+        .type-trigger:disabled { opacity: .55; cursor: not-allowed; }
+        .type-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+        .type-icon svg, .type-chevron, .type-check {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .type-copy { flex: 1; min-width: 0; }
+        .type-name { display: block; font-size: 14px; font-weight: 600; line-height: 1.4; }
+        .type-description { display: block; color: #64748b; font-size: 12px; line-height: 1.4; margin-top: 3px; }
+        .type-chevron { color: #64748b; transition: transform .18s; }
+        .type-trigger[aria-expanded="true"] .type-chevron { transform: rotate(180deg); }
+        .type-menu {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            padding: 6px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 12px 32px #0f172a20;
+            animation: type-menu-open .16s ease-out;
+        }
+        @keyframes type-menu-open {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .type-choice:hover, .type-choice:focus-visible { background: #f8fafc; border-color: #c7d2fe; }
+        .type-choice[aria-selected="true"] { background: #eef2ff; color: #4338ca; }
+        .type-choice[aria-selected="true"] .type-icon { background: #4f46e5; color: white; }
+        .type-check { color: #4f46e5; visibility: hidden; }
+        .type-choice[aria-selected="true"] .type-check { visibility: visible; }
+        .type-trigger:focus-visible, .type-choice:focus-visible, .rating-preset:focus-visible {
+            outline: 2px solid #6366f1;
+            outline-offset: 2px;
+        }
+
+        /* Rating settings */
+        .rating-settings {
+            padding: 20px;
+            border: 1px solid #dbe0fa;
+            border-radius: 14px;
+            background: #f8f9ff;
+        }
+        .rating-settings h3 { margin: 0 0 5px; font-size: 16px; }
+        .rating-help { color: #64748b; font-size: 13px; line-height: 1.5; margin: 0 0 16px; }
+        .rating-bounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .rating-bounds label { font-size: 13px; }
+        .rating-bounds input { background: white !important; font-weight: 600 !important; }
+        .rating-bounds input:focus { outline: 2px solid #a5b4fc; outline-offset: 1px; }
+        .rating-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+        .rating-preset {
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 8px 13px;
+            background: white;
+            color: #4338ca;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .rating-preset:hover:not(:disabled) { background: #e0e7ff; }
+        .rating-preset[aria-pressed="true"] { background: #4f46e5; border-color: #4f46e5; color: white; }
+        .rating-preset:disabled { opacity: .5; cursor: not-allowed; }
+        .rating-demo { padding-top: 14px; border-top: 1px solid #e0e7ff; }
+        .rating-demo-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 600; }
+        #ratingCount { color: #64748b; font-weight: 400; }
+        #ratingLivePreview { margin-top: 10px; }
+        #ratingLivePreview span { background: white; border: 1px solid #c7d2fe; min-width: 36px; padding: 8px; }
+        .rating-warning { margin: 10px 0 0; font-size: 13px; color: #b91c1c; }
+        @media (max-width: 600px) {
+            .type-menu { position: static; margin-top: 8px; box-shadow: none; }
+            .type-trigger, .type-choice { gap: 9px; padding: 9px; }
+            .type-icon { flex-basis: 34px; height: 34px; }
+            .rating-settings { padding: 14px; }
+            .rating-bounds { gap: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .type-menu { animation: none; }
+            .type-trigger, .type-chevron { transition: none; }
+        }
     </style>
 </head>
 
@@ -339,7 +464,7 @@
                 </div>
 
                 <div class="field">
-                    <label for="questionType">Тип відповіді</label>
+                    <label id="questionTypeLabel" for="questionType">Тип відповіді</label>
 
                     <select id="questionType">
                         <option value="SINGLE_CHOICE">
@@ -357,27 +482,47 @@
                             Числова шкала
                         </option>
                     </select>
+                    <div class="type-picker" id="typePicker" hidden>
+                        <button type="button" class="type-trigger" id="typeTrigger"
+                                aria-haspopup="listbox" aria-expanded="false"
+                                aria-controls="typeMenu" aria-labelledby="questionTypeLabel selectedTypeName">
+                            <span class="type-icon" id="selectedTypeIcon" aria-hidden="true"></span>
+                            <span class="type-copy">
+                                <span class="type-name" id="selectedTypeName"></span>
+                                <span class="type-description" id="selectedTypeDescription"></span>
+                            </span>
+                            <svg class="type-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div id="typeMenu" class="type-menu" role="listbox" aria-labelledby="questionTypeLabel" hidden></div>
+                    </div>
                 </div>
-                <div id="ratingSection" class="field" hidden>
+                <div id="ratingSection" class="field rating-settings" hidden>
 
-                    <label for="ratingMin">Мінімальна оцінка</label>
-
-                    <input type="number"
-                           id="ratingMin"
-                           min="1"
-                           max="19"
-                           value="1"
-                           disabled>
-
-                    <label for="ratingMax">Максимальна оцінка</label>
-
-                    <input type="number"
-                           id="ratingMax"
-                           min="2"
-                           max="20"
-                           value="5"
-                           disabled>
-
+                    <h3>Налаштування шкали</h3>
+                    <p class="rating-help">Виберіть межі від 1 до 20. Учасник зможе обрати одну оцінку.</p>
+                    <div class="rating-bounds">
+                        <div>
+                            <label for="ratingMin">Мінімальна оцінка</label>
+                            <input type="number" id="ratingMin" min="1" max="19" step="1" value="1" required disabled>
+                        </div>
+                        <div>
+                            <label for="ratingMax">Максимальна оцінка</label>
+                            <input type="number" id="ratingMax" min="2" max="20" step="1" value="5" required disabled>
+                        </div>
+                    </div>
+                    <div class="rating-presets" aria-label="Готові шкали" role="group">
+                        <button type="button" class="rating-preset" data-max="5" aria-pressed="true">1–5</button>
+                        <button type="button" class="rating-preset" data-max="10" aria-pressed="false">1–10</button>
+                        <button type="button" class="rating-preset" data-max="20" aria-pressed="false">1–20</button>
+                    </div>
+                    <div class="rating-demo">
+                        <div class="rating-demo-header">
+                            <span>Попередній перегляд</span>
+                            <span id="ratingCount" aria-live="polite"></span>
+                        </div>
+                        <div class="rating-preview" id="ratingLivePreview" aria-hidden="true"></div>
+                        <p class="rating-warning" id="ratingWarning" role="status" hidden>Мінімальна оцінка має бути меншою за максимальну. Використовуйте цілі числа від 1 до 20.</p>
+                    </div>
                 </div>
                 <div id="optionsSection" class="field">
 
@@ -454,6 +599,150 @@
     let questions = [];
     let editingId = null;
     let busy = false;
+
+    const typeDetails = {
+        SINGLE_CHOICE: {
+            name: "Один варіант відповіді",
+            description: "Учасник обирає лише одну відповідь",
+            icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>'
+        },
+        MULTIPLE_CHOICE: {
+            name: "Декілька варіантів відповіді",
+            description: "Учасник може обрати кілька відповідей",
+            icon: '<rect x="3" y="4" width="7" height="7" rx="1"/><path d="m4.5 7.5 1.5 1.5 2.5-3M13 7.5h8"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m4.5 17.5 1.5 1.5 2.5-3M13 17.5h8"/>'
+        },
+        TEXT: {
+            name: "Текстова відповідь",
+            description: "Відповідь у довільній формі",
+            icon: '<path d="M4 5h16M4 10h12M4 15h16M4 20h8"/>'
+        },
+        RATING: {
+            name: "Числова шкала",
+            description: "Оцінювання за заданою шкалою",
+            icon: '<path d="M4 19v-4m5 4v-8m5 8V7m5 12V3"/>'
+        }
+    };
+
+    function typeIcon(markup) {
+        // Only fixed, local SVG paths from typeDetails are used here.
+        return `<svg viewBox="0 0 24 24" aria-hidden="true">${markup}</svg>`;
+    }
+
+    function typeChoices() {
+        return Array.from($("typeMenu").querySelectorAll("[role=option]"));
+    }
+
+    function syncTypePicker() {
+        const value = $("questionType").value;
+        const details = typeDetails[value];
+        if (!details) return;
+        $("selectedTypeIcon").innerHTML = typeIcon(details.icon);
+        $("selectedTypeName").textContent = details.name;
+        $("selectedTypeDescription").textContent = details.description;
+        $("typeTrigger").disabled = busy;
+        for (const choice of typeChoices()) {
+            choice.setAttribute("aria-selected", String(choice.dataset.type === value));
+            choice.disabled = busy;
+        }
+        if (busy) closeTypeMenu();
+    }
+
+    function closeTypeMenu(restoreFocus = false) {
+        $("typeMenu").hidden = true;
+        $("typeTrigger").setAttribute("aria-expanded", "false");
+        if (restoreFocus && !$("typeTrigger").disabled) $("typeTrigger").focus();
+    }
+
+    function openTypeMenu() {
+        if (busy) return;
+        $("typeMenu").hidden = false;
+        $("typeTrigger").setAttribute("aria-expanded", "true");
+        const choices = typeChoices();
+        (choices.find(choice => choice.dataset.type === $("questionType").value) || choices[0]).focus();
+    }
+
+    function setupTypePicker() {
+        const menu = $("typeMenu");
+        const trigger = $("typeTrigger");
+        for (const [value, details] of Object.entries(typeDetails)) {
+            const choice = document.createElement("button");
+            choice.type = "button";
+            choice.className = "type-choice";
+            choice.dataset.type = value;
+            choice.setAttribute("role", "option");
+            choice.setAttribute("aria-selected", "false");
+            choice.tabIndex = -1;
+            choice.innerHTML = `<span class="type-icon" aria-hidden="true">${typeIcon(details.icon)}</span>
+                <span class="type-copy"><span class="type-name"></span><span class="type-description"></span></span>
+                <svg class="type-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>`;
+            choice.querySelector(".type-name").textContent = details.name;
+            choice.querySelector(".type-description").textContent = details.description;
+            choice.addEventListener("click", () => {
+                if (busy) return;
+                $("questionType").value = value;
+                $("questionType").dispatchEvent(new Event("change", { bubbles: true }));
+                closeTypeMenu(true);
+            });
+            menu.appendChild(choice);
+        }
+        trigger.addEventListener("click", () => {
+            if (menu.hidden) openTypeMenu(); else closeTypeMenu(true);
+        });
+        trigger.addEventListener("keydown", event => {
+            if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+                event.preventDefault();
+                openTypeMenu();
+            }
+        });
+        menu.addEventListener("keydown", event => {
+            const choices = typeChoices();
+            const index = choices.indexOf(document.activeElement);
+            let next = index;
+            switch (event.key) {
+                case "ArrowDown": next = (index + 1) % choices.length; break;
+                case "ArrowUp": next = (index - 1 + choices.length) % choices.length; break;
+                case "Home": next = 0; break;
+                case "End": next = choices.length - 1; break;
+                case "Escape": event.preventDefault(); closeTypeMenu(true); return;
+                case "Tab": closeTypeMenu(true); return;
+                default: return;
+            }
+            event.preventDefault();
+            choices[next].focus();
+        });
+        document.addEventListener("click", event => {
+            if (!$("typePicker").contains(event.target)) closeTypeMenu();
+        });
+        $("typePicker").addEventListener("focusout", event => {
+            if (!$("typePicker").contains(event.relatedTarget)) closeTypeMenu();
+        });
+        $("questionType").hidden = true;
+        $("questionTypeLabel").htmlFor = "typeTrigger";
+        $("typePicker").hidden = false;
+        syncTypePicker();
+    }
+
+    function updateRatingPreview() {
+        const min = $("ratingMin").valueAsNumber;
+        const max = $("ratingMax").valueAsNumber;
+        const valid = Number.isInteger(min) && Number.isInteger(max)
+            && min >= 1 && max <= 20 && min < max;
+        const active = $("questionType").value === "RATING";
+        const preview = $("ratingLivePreview");
+        preview.replaceChildren();
+        $("ratingWarning").hidden = !active || valid;
+        $("ratingCount").textContent = valid ? `Кількість оцінок: ${max - min + 1}` : "";
+        for (const button of document.querySelectorAll(".rating-preset")) {
+            button.disabled = busy || !active;
+            button.setAttribute("aria-pressed", String(valid && min === 1 && max === Number(button.dataset.max)));
+        }
+        if (!valid || !active) return;
+        for (let value = min; value <= max; value++) {
+            const item = document.createElement("span");
+            item.textContent = value;
+            preview.appendChild(item);
+        }
+    }
 
     function translateError(message) {
         const translations = {
@@ -771,6 +1060,8 @@
         }
 
         updateOptionButtons();
+        syncTypePicker();
+        updateRatingPreview();
     }
 
 
@@ -832,6 +1123,7 @@
 
     function closeForm() {
         editingId = null;
+        closeTypeMenu();
         $("questionFormPanel").hidden = true;
         $("formError").hidden = true;
     }
@@ -1066,6 +1358,18 @@
         }
     }
 
+    setupTypePicker();
+    for (const id of ["ratingMin", "ratingMax"]) {
+        $(id).addEventListener("input", updateRatingPreview);
+    }
+    for (const button of document.querySelectorAll(".rating-preset")) {
+        button.addEventListener("click", () => {
+            if (busy) return;
+            $("ratingMin").value = 1;
+            $("ratingMax").value = button.dataset.max;
+            updateRatingPreview();
+        });
+    }
     init();
 </script>
 
